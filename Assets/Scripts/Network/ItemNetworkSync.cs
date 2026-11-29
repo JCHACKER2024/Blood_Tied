@@ -24,10 +24,10 @@ public class ItemNetworkSync : NetworkBehaviour
 
     // ---------- Chamados pelo PickupItem ----------
 
-    public static void NotifyCollected(string itemName, int axelPoints, int mikePoints, bool removeFromMap)
+    public static void NotifyCollected(string itemName, bool removeFromMap)
     {
         if (!CanSend) return;
-        Instance.CollectedServerRpc(itemName, axelPoints, mikePoints, removeFromMap);
+        Instance.CollectedServerRpc(itemName, removeFromMap);
     }
 
     // caught = true: apanhado em flagrante (o item fica exposto). false: escondido com sucesso.
@@ -40,18 +40,18 @@ public class ItemNetworkSync : NetworkBehaviour
     // ---------- Recolher ----------
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void CollectedServerRpc(string itemName, int axelPoints, int mikePoints, bool removeFromMap, RpcParams rpcParams = default)
+    private void CollectedServerRpc(string itemName, bool removeFromMap, RpcParams rpcParams = default)
     {
-        CollectedClientRpc(itemName, axelPoints, mikePoints, removeFromMap, rpcParams.Receive.SenderClientId);
+        CollectedClientRpc(itemName, removeFromMap, rpcParams.Receive.SenderClientId);
     }
 
     [ClientRpc]
-    private void CollectedClientRpc(string itemName, int axelPoints, int mikePoints, bool removeFromMap, ulong senderId)
+    private void CollectedClientRpc(string itemName, bool removeFromMap, ulong senderId)
     {
         // Quem enviou já aplicou localmente
         if (senderId == NetworkManager.Singleton.LocalClientId) return;
 
-        GameSession.RegisterCollected(itemName, axelPoints, mikePoints);
+        GameSession.RegisterCollected(itemName);
 
         if (removeFromMap)
         {
@@ -59,7 +59,7 @@ public class ItemNetworkSync : NetworkBehaviour
             if (item != null) Destroy(item.gameObject);
         }
 
-        Debug.Log($"[Rede] O outro jogador recolheu {itemName} -> Axel: {GameSession.GetScore(CharacterType.Axel)} | Mike: {GameSession.GetScore(CharacterType.Mike)}");
+        Debug.Log($"[Rede] O outro jogador recolheu {itemName} (removido do mapa: {removeFromMap}).");
     }
 
     // ---------- Esconder ----------

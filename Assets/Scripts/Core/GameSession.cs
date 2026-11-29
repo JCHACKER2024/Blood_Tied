@@ -22,8 +22,10 @@ public static class GameSession
     // Evita spam/loops de tentar esconder várias vezes o mesmo item
     private static readonly HashSet<string> processedHideAttempts = new HashSet<string>();
 
-    // Itens recolhidos (apanhados ou fotografados) e os pontos que valem para cada personagem.
-    // Ainda NÃO contam: só contam quando o item é usado numa resposta certa.
+    // Itens recolhidos (apanhados ou fotografados)
+    private static readonly HashSet<string> collectedItems = new HashSet<string>();
+
+    // Pontos configurados por item
     private static readonly Dictionary<string, (int axel, int mike)> itemPoints =
         new Dictionary<string, (int axel, int mike)>();
 
@@ -73,19 +75,37 @@ public static class GameSession
         return processedHideAttempts.Contains(itemName);
     }
 
+    public static bool WasSuccessfullyHiddenBy(string itemName, CharacterType character)
+    {
+        if (string.IsNullOrWhiteSpace(itemName)) return false;
+        string key = itemName.Trim();
+        return hiddenItemsBy.TryGetValue(key, out CharacterType hider)
+            && hider == character
+            && !IsExposed(key);
+    }
+
     // ---------- Pontos ----------
 
-    // Chamado quando um item é recolhido: guarda os pontos que ele VAI valer (ainda não os dá).
-    public static void RegisterCollected(string itemName, int axelPoints, int mikePoints)
+    public static void RegisterCollected(string itemName)
     {
-        if (itemPoints.ContainsKey(itemName)) return;
+        if (string.IsNullOrWhiteSpace(itemName)) return;
+        collectedItems.Add(itemName);
+    }
+
+    public static bool IsCollected(string itemName)
+    {
+        return collectedItems.Contains(itemName);
+    }
+
+    public static void SetItemPoints(string itemName, int axelPoints, int mikePoints)
+    {
+        if (string.IsNullOrWhiteSpace(itemName)) return;
         itemPoints[itemName] = (axelPoints, mikePoints);
     }
 
-    // Chamado no interrogatório quando um item acerta numa pergunta.
-    // Devolve false se o item não foi recolhido ou se já tinha dado os pontos.
     public static bool AwardPoints(string itemName)
     {
+        if (string.IsNullOrWhiteSpace(itemName)) return false;
         if (!itemPoints.ContainsKey(itemName)) return false;
         return awardedItems.Add(itemName);
     }
@@ -108,8 +128,6 @@ public static class GameSession
         return total;
     }
 
-    // Vence quem tiver mais pontos, desde que sejam positivos.
-    // Empate, ou ninguém com pontos positivos: vão os dois presos.
     public static GameOutcome GetOutcome()
     {
         int axel = GetScore(CharacterType.Axel);
@@ -127,6 +145,7 @@ public static class GameSession
 
         hiddenItemsBy.Clear();
         processedHideAttempts.Clear();
+        collectedItems.Clear();
         itemPoints.Clear();
         awardedItems.Clear();
     }

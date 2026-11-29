@@ -3687,13 +3687,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 3
-  mikePoints: -3
-  axelCanPickup: 1
-  mikeCanPickup: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
   axelRemovesItem: 1
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 2075281010}
@@ -4233,13 +4229,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: -3
-  mikePoints: 3
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 1
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 715939243}
@@ -5893,13 +5885,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 0
-  mikePoints: 1
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 0}
@@ -8755,13 +8743,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 1
-  mikePoints: 0
-  axelCanPickup: 1
-  mikeCanPickup: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
   axelRemovesItem: 1
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 0}
@@ -11345,13 +11329,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: -3
-  mikePoints: 3
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 1
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 1200123457}
@@ -12222,13 +12202,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 0
-  mikePoints: 1
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 1219078087}
@@ -12880,13 +12856,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 0
-  mikePoints: 1
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 0}
@@ -14365,13 +14337,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 1
-  mikePoints: 0
-  axelCanPickup: 1
-  mikeCanPickup: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
   axelRemovesItem: 1
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 0}
@@ -16178,17 +16146,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   prompt: {fileID: 1867764674}
-  itemName: "Di\xE1rio Pessoal"
+  itemName: "Di\xE1rio Pessoal do Mike"
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 3
-  mikePoints: -3
-  axelCanPickup: 1
-  mikeCanPickup: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
   axelRemovesItem: 1
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 1807852592}
@@ -17288,13 +17252,9 @@ MonoBehaviour:
   description: 
   icon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   examineFrames: []
-  axelPoints: 0
-  mikePoints: 1
-  axelCanPickup: 0
-  mikeCanPickup: 1
-  axelRemovesItem: 0
-  canBeHiddenByAxel: 0
-  canBeHiddenByMike: 0
+  allowPickupAndPhoto: 1
+  allowHideForBoth: 1
+  axelRemovesItem: 1
   hideDuration: 10
   witnessRadius: 9
   progressContainer: {fileID: 0}

@@ -14,23 +14,17 @@ public class PickupItem : Interactable
     [Tooltip("Frames extra ao examinar. Vazio = o E só amplia.")]
     [SerializeField] private Sprite[] examineFrames;
 
-    [Header("Pontos (dados quando o item é recolhido)")]
-    [Tooltip("Pontos que este item dá ao Axel (negativo se o incriminar).")]
-    [SerializeField] private int axelPoints = 0;
-    [Tooltip("Pontos que este item dá ao Mike (negativo se o incriminar).")]
-    [SerializeField] private int mikePoints = 0;
-
-    [Header("Quem pode apanhar / fotografar (tecla E)")]
-    [SerializeField] private bool axelCanPickup = true;
-    [SerializeField] private bool mikeCanPickup = true;
+    [Header("Ações gerais (ambos os personagens)")]
+    [Tooltip("Permite que o Axel apanhe e o Mike tire foto em qualquer item.")]
+    [SerializeField] private bool allowPickupAndPhoto = true;
+    [Tooltip("Permite que ambos possam esconder qualquer item (após inspecionar).")]
+    [SerializeField] private bool allowHideForBoth = true;
 
     [Header("Remover do mapa (Apenas para o Axel)")]
     [Tooltip("Axel: guarda o objeto na mochila e remove-o do mapa.")]
     [SerializeField] private bool axelRemovesItem = true;
 
-    [Header("Esconder (tecla F) - Objetos Incriminatórios")]
-    [SerializeField] private bool canBeHiddenByAxel = false;
-    [SerializeField] private bool canBeHiddenByMike = false;
+    [Header("Esconder (tecla F)")]
     [Tooltip("Tempo em segundos para esconder o item.")]
     [SerializeField] private float hideDuration = 5f;
 
@@ -122,10 +116,7 @@ public class PickupItem : Interactable
 
     public override bool CanInteract(PlayerController player)
     {
-        if (isBeingHidden) return false;
-
-        bool allowed = player.Character == CharacterType.Axel ? axelCanPickup : mikeCanPickup;
-        if (!allowed) return false;
+        if (isBeingHidden || !allowPickupAndPhoto || player == null) return false;
 
         return Inventory.Instance == null || !Inventory.Instance.Has(player.Character, itemName);
     }
@@ -141,15 +132,11 @@ public class PickupItem : Interactable
         }
 
         Inventory.Instance.Add(player.Character, CreateItemInfo());
-
-        // Os pontos entram na conta dos dois (uma única vez por item)
-        GameSession.RegisterCollected(itemName, axelPoints, mikePoints);
-        Debug.Log($"[Pontos] {itemName} recolhido por {player.Character} -> Axel: {GameSession.GetScore(CharacterType.Axel)} | Mike: {GameSession.GetScore(CharacterType.Mike)}");
+        GameSession.RegisterCollected(itemName);
 
         bool removed = player.Character == CharacterType.Axel && axelRemovesItem;
 
-        // Online: avisa o outro PC
-        ItemNetworkSync.NotifyCollected(itemName, axelPoints, mikePoints, removed);
+        ItemNetworkSync.NotifyCollected(itemName, removed);
 
         if (removed)
         {
@@ -159,10 +146,11 @@ public class PickupItem : Interactable
 
     public override bool CanSecondaryInteract(PlayerController player)
     {
+        if (!allowHideForBoth || player == null) return false;
         if (isBeingHidden || GameSession.IsHidden(itemName) || GameSession.HasBeenProcessed(itemName))
             return false;
 
-        return player.Character == CharacterType.Axel ? canBeHiddenByAxel : canBeHiddenByMike;
+        return true;
     }
 
     public override void SecondaryInteract(PlayerController player)
@@ -207,7 +195,6 @@ public class PickupItem : Interactable
         Vector3 startPos = player.transform.position;
         float elapsed = 0f;
 
-        // O slider só aparece no ecrã do jogador que está ativamente a executar a ação
         bool showUI = player.IsControlled;
 
         if (showUI && progressContainer != null)
@@ -232,7 +219,6 @@ public class PickupItem : Interactable
 
             elapsed += Time.deltaTime;
 
-            // A barra decresce de 1 para 0 suavemente
             if (showUI && progressSlider != null)
                 progressSlider.value = 1f - Mathf.Clamp01(elapsed / hideDuration);
 

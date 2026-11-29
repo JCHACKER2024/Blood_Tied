@@ -8,13 +8,31 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [Serializable]
-public class InterrogationQuestion
+public class QuestionChoice
 {
+    [TextArea] public string text;
+    public bool isCorrect = false;
+
+    [Tooltip("Opcional: nome exato do item necessário para clicar nesta escolha. Vazio = disponível sempre.")]
+    public string requiredItem;
+
+    [Header("Pontos ao escolher esta opção")]
+    public int axelDelta = 0;
+    public int mikeDelta = 0;
+}
+
+[Serializable]
+public class SimpleQuestion
+{
+    [Tooltip("Vazio = pergunta aparece sempre. Preenchido = só aparece se este item foi encontrado e não está escondido com sucesso.")]
+    public string triggerItem;
+
     [TextArea] public string question;
-    [Tooltip("Item Name dos itens que respondem bem (exatamente como escrito no Pickup Item).")]
-    public string[] goodItems;
-    [TextArea] public string goodReply;
-    [TextArea] public string badReply;
+    [Tooltip("Até 3 opções de resposta (ex.: 2 erradas e 1 certa).")]
+    public QuestionChoice[] choices = new QuestionChoice[3];
+
+    [TextArea] public string goodReply = "Boa resposta.";
+    [TextArea] public string badReply = "Isso não faz sentido...";
 }
 
 [Serializable]
@@ -26,47 +44,43 @@ public class InterrogationEnding
 
 public class InterrogationManager : MonoBehaviour
 {
-    [Header("Perguntas (uma lista por personagem)")]
-    [SerializeField] private InterrogationQuestion[] axelQuestions;
-    [SerializeField] private InterrogationQuestion[] mikeQuestions;
-    [Tooltip("Usado se abrires esta cena diretamente no editor.")]
+    [Header("Bónus por esconder item certo")]
+    [SerializeField] private int hiddenHideBonus = 2;
+    [Tooltip("Nomes exatos dos itens que dão +2 ao Axel se ele os esconder sem ser apanhado.")]
+    [SerializeField] private string[] axelGoodHideItems;
+    [Tooltip("Nomes exatos dos itens que dão +2 ao Mike se ele os esconder sem ser apanhado.")]
+    [SerializeField] private string[] mikeGoodHideItems;
+
+    [Header("Perguntas por personagem")]
+    [SerializeField] private SimpleQuestion[] axelQuestions;
+    [SerializeField] private SimpleQuestion[] mikeQuestions;
+    [Tooltip("Usado se abrires a cena diretamente no editor.")]
     [SerializeField] private CharacterType fallbackCharacter = CharacterType.Axel;
 
-    [Header("Regras")]
-    [Tooltip("Ligado: um item usado numa resposta errada também fica gasto. Desligado: continua disponível.")]
-    [SerializeField] private bool loseItemOnWrongAnswer = false;
-
-    [Header("Finais (decididos pelos pontos)")]
+    [Header("Finais")]
     [SerializeField] private InterrogationEnding axelWinsEnding;
     [SerializeField] private InterrogationEnding mikeWinsEnding;
-    [Tooltip("Empate, ou nenhum dos dois com pontos positivos.")]
     [SerializeField] private InterrogationEnding bothJailedEnding;
 
-    [Header("Tempo para responder")]
-    [Tooltip("Segundos por pergunta. 0 = sem limite.")]
+    [Header("Tempo por pergunta (0 = sem limite)")]
     [SerializeField] private float secondsPerQuestion = 15f;
     [SerializeField] private Slider timerBar;
     [TextArea]
-    [SerializeField] private string timeoutReply = "Demoraste demasiado a responder...";
+    [SerializeField] private string timeoutReply = "Acabou o tempo para responder...";
 
     [Header("UI - Pergunta")]
     [SerializeField] private TMP_Text questionText;
     [SerializeField] private TMP_Text replyText;
-    [Tooltip("Mostra os pontos do jogador que está a jogar.")]
     [SerializeField] private TMP_Text progressText;
-    [Tooltip("{0} = pontos do jogador. Ex: 'PONTOS {0}'")]
     [SerializeField] private string pointsFormat = "Pontos: {0}";
-    [SerializeField] private Transform answersParent;
-    [SerializeField] private AnswerSlot answerSlotPrefab;
-    [SerializeField] private Button noAnswerButton;
+    [SerializeField] private Transform choicesParent;
+    [SerializeField] private Button choiceButtonPrefab;
     [SerializeField] private Button continueButton;
 
-    [Header("UI - À espera do outro jogador (opcional)")]
-    [Tooltip("Painel mostrado quando acabas e o outro ainda não. Se ficar vazio, o aviso aparece no texto da pergunta.")]
+    [Header("UI - Espera Multiplayer (opcional)")]
     [SerializeField] private GameObject waitingPanel;
     [SerializeField] private TMP_Text waitingText;
-    [Tooltip("{0} = nome do outro personagem.")]
-    [SerializeField] private string waitingFormat = "Waiting for {0} to finish...";
+    [SerializeField] private string waitingFormat = "À espera de {0}...";
 
     [Header("UI - Final")]
     [SerializeField] private GameObject endingPanel;
@@ -75,12 +89,13 @@ public class InterrogationManager : MonoBehaviour
     [SerializeField] private Button menuButton;
     [SerializeField] private string menuSceneName = "MainMenu";
 
-    private readonly List<AnswerSlot> slots = new List<AnswerSlot>();
-    private readonly Dictionary<ItemInfo, AnswerSlot> slotByItem = new Dictionary<ItemInfo, AnswerSlot>();
-    private readonly List<string> myAwarded = new List<string>();
+    private readonly List<Button> spawnedButtons = new List<Button>();
+    private readonly List<string> myAwardedItems = new List<string>();
 
-    private InterrogationQuestion[] questions;
+    private SimpleQuestion[] questions;
     private CharacterType character;
+    private int axelScore;
+    private int mikeScore;
     private int index;
     private bool answered;
     private float timeLeft;
@@ -93,28 +108,23 @@ public class InterrogationManager : MonoBehaviour
         Time.timeScale = 1f;
 
         character = GameSession.SelectedCharacter ?? fallbackCharacter;
-        questions = character == CharacterType.Axel ? axelQuestions : mikeQuestions;
+        SimpleQuestion[] rawQuestions = character == CharacterType.Axel ? axelQuestions : mikeQuestions;
+        questions = FilterAvailableQuestions(rawQuestions);
 
-        foreach (ItemInfo item in GameSession.GetItems(character))
-        {
-            AnswerSlot slot = Instantiate(answerSlotPrefab, answersParent);
-            slot.Setup(item, Answer);
-            slots.Add(slot);
-            slotByItem[item] = slot;
-        }
+        axelScore = GameSession.GetScore(CharacterType.Axel);
+        mikeScore = GameSession.GetScore(CharacterType.Mike);
+        ApplySuccessfulHideBonus();
 
-        noAnswerButton.onClick.AddListener(() => Answer(null));
         continueButton.onClick.AddListener(Next);
         menuButton.onClick.AddListener(BackToMenu);
 
         endingPanel.SetActive(false);
         if (waitingPanel != null) waitingPanel.SetActive(false);
 
-        RefreshPoints();
+        RefreshPointsUI();
 
         if (questions == null || questions.Length == 0)
         {
-            Debug.LogWarning($"InterrogationManager: não há perguntas definidas para o {character}.", this);
             FinishQuestions();
             return;
         }
@@ -122,13 +132,66 @@ public class InterrogationManager : MonoBehaviour
         ShowQuestion();
     }
 
+    private void ApplySuccessfulHideBonus()
+    {
+        if (hiddenHideBonus == 0) return;
+
+        if (axelGoodHideItems != null)
+        {
+            foreach (string itemName in axelGoodHideItems)
+            {
+                if (GameSession.WasSuccessfullyHiddenBy(itemName, CharacterType.Axel))
+                    axelScore += hiddenHideBonus;
+            }
+        }
+
+        if (mikeGoodHideItems != null)
+        {
+            foreach (string itemName in mikeGoodHideItems)
+            {
+                if (GameSession.WasSuccessfullyHiddenBy(itemName, CharacterType.Mike))
+                    mikeScore += hiddenHideBonus;
+            }
+        }
+    }
+
+    private SimpleQuestion[] FilterAvailableQuestions(SimpleQuestion[] source)
+    {
+        if (source == null) return Array.Empty<SimpleQuestion>();
+
+        List<SimpleQuestion> available = new List<SimpleQuestion>();
+        foreach (SimpleQuestion q in source)
+        {
+            if (q == null) continue;
+
+            if (string.IsNullOrWhiteSpace(q.triggerItem))
+            {
+                available.Add(q);
+                continue;
+            }
+
+            string item = q.triggerItem.Trim();
+
+            if (GameSession.IsHidden(item))
+                continue;
+
+            bool policeHasEvidence = GameSession.IsCollected(item)
+                || GameSession.HasItem(CharacterType.Axel, item)
+                || GameSession.HasItem(CharacterType.Mike, item)
+                || GameSession.IsExposed(item);
+
+            if (policeHasEvidence)
+                available.Add(q);
+        }
+
+        return available.ToArray();
+    }
+
     private void Update()
     {
-        // À espera do outro jogador
         if (waiting)
         {
             InterrogationNetworkSync sync = InterrogationNetworkSync.Instance;
-
             if (sync != null && sync.PartnerFinished)
             {
                 waiting = false;
@@ -145,103 +208,113 @@ public class InterrogationManager : MonoBehaviour
         if (!timerRunning || answered) return;
 
         timeLeft -= Time.deltaTime;
-
         if (timerBar != null)
             timerBar.value = Mathf.Clamp01(timeLeft / secondsPerQuestion);
 
         if (timeLeft <= 0f)
-            Resolve(null, true);
+            ResolveTimeout();
     }
-
-    // ---------- Perguntas ----------
 
     private void ShowQuestion()
     {
         answered = false;
+        ClearChoiceButtons();
 
-        InterrogationQuestion q = questions[index];
+        SimpleQuestion q = questions[index];
         questionText.text = q.question;
         replyText.text = "";
 
-        RefreshPoints();
+        if (q.choices != null)
+        {
+            int max = Mathf.Min(q.choices.Length, 3);
+            for (int i = 0; i < max; i++)
+            {
+                QuestionChoice choice = q.choices[i];
+                if (choice == null) continue;
+
+                bool hasRequiredItem = string.IsNullOrWhiteSpace(choice.requiredItem)
+                    || GameSession.HasItem(character, choice.requiredItem.Trim());
+
+                Button btn = Instantiate(choiceButtonPrefab, choicesParent);
+                TMP_Text label = btn.GetComponentInChildren<TMP_Text>();
+                if (label != null) label.text = choice.text;
+
+                btn.interactable = hasRequiredItem;
+
+                QuestionChoice capturedChoice = choice;
+                btn.onClick.AddListener(() => SelectChoice(q, capturedChoice));
+                spawnedButtons.Add(btn);
+            }
+        }
+
+        RefreshPointsUI();
 
         timerRunning = secondsPerQuestion > 0f;
         timeLeft = secondsPerQuestion;
-
         if (timerBar != null)
         {
             timerBar.gameObject.SetActive(timerRunning);
             timerBar.value = 1f;
         }
 
-        SetAnswersInteractable(true);
         continueButton.gameObject.SetActive(false);
     }
 
-    private void Answer(ItemInfo item)
-    {
-        Resolve(item, false);
-    }
-
-    private void Resolve(ItemInfo item, bool timedOut)
+    private void SelectChoice(SimpleQuestion q, QuestionChoice choice)
     {
         if (answered) return;
         answered = true;
         timerRunning = false;
 
-        InterrogationQuestion q = questions[index];
-        bool good = !timedOut && item != null && IsGood(q, item.name);
+        axelScore += choice.axelDelta;
+        mikeScore += choice.mikeDelta;
 
-        if (good)
+        if (choice.isCorrect && !string.IsNullOrWhiteSpace(choice.requiredItem))
         {
-            // Acertou: o item dá os pontos (uma única vez) e fica gasto
-            if (GameSession.AwardPoints(item.name))
-                myAwarded.Add(item.name);
-
-            ConsumeItem(item);
-        }
-        else if (!timedOut && item != null && loseItemOnWrongAnswer)
-        {
-            ConsumeItem(item);
+            string itemName = choice.requiredItem.Trim();
+            GameSession.SetItemPoints(itemName, choice.axelDelta, choice.mikeDelta);
+            if (GameSession.AwardPoints(itemName))
+                myAwardedItems.Add(itemName);
         }
 
-        if (timedOut)
-            replyText.text = timeoutReply;
+        if (character == CharacterType.Mike)
+            replyText.text = choice.isCorrect ? "" : q.badReply;
         else
-            replyText.text = good ? q.goodReply : q.badReply;
+            replyText.text = choice.isCorrect ? q.goodReply : q.badReply;
 
-        RefreshPoints();
-
-        SetAnswersInteractable(false);
+        RefreshPointsUI();
+        SetChoicesInteractable(false);
         continueButton.gameObject.SetActive(true);
     }
 
-    private void ConsumeItem(ItemInfo item)
+    private void ResolveTimeout()
     {
-        if (item != null && slotByItem.TryGetValue(item, out AnswerSlot slot) && slot != null)
-            slot.gameObject.SetActive(false);
+        if (answered) return;
+        answered = true;
+        timerRunning = false;
+
+        replyText.text = timeoutReply;
+        RefreshPointsUI();
+        SetChoicesInteractable(false);
+        continueButton.gameObject.SetActive(true);
     }
 
     private void Next()
     {
         index++;
-
         if (index >= questions.Length)
             FinishQuestions();
         else
             ShowQuestion();
     }
 
-    // ---------- Fim das perguntas ----------
-
     private void FinishQuestions()
     {
         timerRunning = false;
+        ClearChoiceButtons();
         if (timerBar != null) timerBar.gameObject.SetActive(false);
         continueButton.gameObject.SetActive(false);
-        SetAnswersInteractable(false);
 
-        // Solo: não há ninguém à espera
         if (GameSession.Mode == GameMode.Solo)
         {
             ShowEnding();
@@ -251,13 +324,11 @@ public class InterrogationManager : MonoBehaviour
         InterrogationNetworkSync sync = InterrogationNetworkSync.Instance;
         if (sync == null || !sync.IsSpawned)
         {
-            Debug.LogWarning("InterrogationManager: falta o InterrogationNetworkSync (com NetworkObject) na cena. A mostrar o final sem esperar.", this);
             ShowEnding();
             return;
         }
 
-        // Avisa o outro PC e envia os itens que acertaram
-        InterrogationNetworkSync.NotifyFinished(myAwarded);
+        InterrogationNetworkSync.NotifyFinished(myAwardedItems);
 
         if (sync.PartnerFinished)
             ShowEnding();
@@ -268,18 +339,17 @@ public class InterrogationManager : MonoBehaviour
     private void ShowWaiting()
     {
         waiting = true;
-
         string partner = character == CharacterType.Axel ? "Mike" : "Axel";
-        string message = string.Format(waitingFormat, partner);
+        string msg = string.Format(waitingFormat, partner);
 
         if (waitingPanel != null)
         {
             waitingPanel.SetActive(true);
-            if (waitingText != null) waitingText.text = message;
+            if (waitingText != null) waitingText.text = msg;
         }
         else
         {
-            questionText.text = message;
+            questionText.text = msg;
             replyText.text = "";
         }
     }
@@ -287,7 +357,6 @@ public class InterrogationManager : MonoBehaviour
     private void ShowConnectionLost()
     {
         if (waitingPanel != null) waitingPanel.SetActive(false);
-
         endingPanel.SetActive(true);
         endingTitleText.text = "Ligação perdida";
         endingBodyText.text = "O outro jogador saiu. Volta ao menu.";
@@ -299,9 +368,13 @@ public class InterrogationManager : MonoBehaviour
         if (timerBar != null) timerBar.gameObject.SetActive(false);
         if (waitingPanel != null) waitingPanel.SetActive(false);
 
-        GameOutcome outcome = GameSession.GetOutcome();
-        int axelScore = GameSession.GetScore(CharacterType.Axel);
-        int mikeScore = GameSession.GetScore(CharacterType.Mike);
+        int finalAxel = Mathf.Max(axelScore, GameSession.GetScore(CharacterType.Axel));
+        int finalMike = Mathf.Max(mikeScore, GameSession.GetScore(CharacterType.Mike));
+
+        GameOutcome outcome;
+        if (finalAxel > finalMike && finalAxel > 0) outcome = GameOutcome.AxelWins;
+        else if (finalMike > finalAxel && finalMike > 0) outcome = GameOutcome.MikeWins;
+        else outcome = GameOutcome.BothJailed;
 
         InterrogationEnding ending;
         string defaultTitle;
@@ -327,58 +400,47 @@ public class InterrogationManager : MonoBehaviour
 
         endingPanel.SetActive(true);
         endingTitleText.text = title;
-        endingBodyText.text = body + $"\n\nPontos - Axel: {axelScore} | Mike: {mikeScore}";
+        endingBodyText.text = body + $"\n\nPontos - Axel: {finalAxel} | Mike: {finalMike}";
     }
 
-    // ---------- Util ----------
-
-    private void RefreshPoints()
+    private void RefreshPointsUI()
     {
-        if (progressText != null)
-            progressText.text = string.Format(pointsFormat, GameSession.GetScore(character));
+        if (progressText == null) return;
+        int current = character == CharacterType.Axel ? axelScore : mikeScore;
+        progressText.text = string.Format(pointsFormat, current);
+    }
+
+    private void ClearChoiceButtons()
+    {
+        foreach (Button btn in spawnedButtons)
+        {
+            if (btn != null) Destroy(btn.gameObject);
+        }
+        spawnedButtons.Clear();
+    }
+
+    private void SetChoicesInteractable(bool value)
+    {
+        foreach (Button btn in spawnedButtons)
+        {
+            if (btn != null && btn.interactable)
+                btn.interactable = value;
+        }
     }
 
     private static bool ConnectionLost()
     {
         NetworkManager nm = NetworkManager.Singleton;
         if (nm == null || !nm.IsListening) return true;
-
         if (nm.IsServer) return nm.ConnectedClientsIds.Count < 2;
         return !nm.IsConnectedClient;
-    }
-
-    private static bool IsGood(InterrogationQuestion q, string itemName)
-    {
-        if (q.goodItems == null) return false;
-
-        foreach (string g in q.goodItems)
-        {
-            if (string.Equals(g.Trim(), itemName.Trim(), StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-        return false;
-    }
-
-    private void SetAnswersInteractable(bool value)
-    {
-        foreach (AnswerSlot s in slots)
-        {
-            if (s != null) s.SetInteractable(value);
-        }
-        noAnswerButton.interactable = value;
     }
 
     private void BackToMenu()
     {
         if (leaving) return;
+        if (!Application.CanStreamedLevelBeLoaded(menuSceneName)) return;
 
-        if (!Application.CanStreamedLevelBeLoaded(menuSceneName))
-        {
-            Debug.LogWarning($"InterrogationManager: a cena '{menuSceneName}' não existe nas Build Settings.", this);
-            return;
-        }
-
-        // Online: fecha a ligação antes de mudar de cena
         if (GameSession.Mode != GameMode.Solo)
         {
             StartCoroutine(LeaveNetworkAndLoad());
@@ -391,7 +453,6 @@ public class InterrogationManager : MonoBehaviour
     private IEnumerator LeaveNetworkAndLoad()
     {
         leaving = true;
-
         NetworkManager nm = NetworkManager.Singleton;
         if (nm != null && nm.IsListening)
         {
