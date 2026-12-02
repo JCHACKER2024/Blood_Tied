@@ -12,24 +12,49 @@ public class ItemViewer : MonoBehaviour
     public static bool ChangedThisFrame => lastChangeFrame == Time.frameCount;
     private static int lastChangeFrame = -1;
 
-    public event Action<ItemInfo> InspectionClosed;
-
     [Header("UI")]
     [SerializeField] private GameObject panel;
     [SerializeField] private Image itemImage;
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text descriptionText;
-    [SerializeField] private TMP_Text hintText;
+
+    [Header("Ações ao apanhar (ícones E e F)")]
+    [Tooltip("Pai das duas linhas. Só aparece quando se está a apanhar um item no mundo.")]
+    [SerializeField] private GameObject actionsRoot;
+    [Tooltip("Linha com o ícone do E e o texto.")]
+    [SerializeField] private GameObject keepRow;
+    [SerializeField] private TMP_Text keepLabel;
+    [Tooltip("Linha com o ícone do F e o texto.")]
+    [SerializeField] private GameObject hideRow;
+    [SerializeField] private TMP_Text hideLabel;
+    [SerializeField] private string keepText = "Keep";
+    [SerializeField] private string photoText = "Photo";
+    [SerializeField] private string hideText = "Hide";
+
+    [Header("Ícones das teclas")]
+    [Tooltip("Componente Image (UI) dentro da linha do E. Tem de ser UI > Image, não Sprite Renderer.")]
+    [SerializeField] private Image keepKeyImage;
+    [Tooltip("Sprite da tecla E.")]
+    [SerializeField] private Sprite keySpriteE;
+    [Tooltip("Componente Image (UI) dentro da linha do F.")]
+    [SerializeField] private Image hideKeyImage;
+    [Tooltip("Sprite da tecla F.")]
+    [SerializeField] private Sprite keySpriteF;
 
     [Header("Examinar")]
-    [Tooltip("Ampliação usada nos itens sem frames extra.")]
+    [Tooltip("Ampliação usada nos itens sem frames extra (só ao ver um item do inventário).")]
     [SerializeField] private float zoomScale = 1.3f;
-    [SerializeField] private string hint = "E - Examinar      Esc - Fechar";
 
     private ItemInfo current;
     private int frameIndex;
     private bool zoomed;
-    private bool notifyOnClose;
+    private bool warnedMissingIcons;
+
+    private bool pickupMode;
+    private bool canKeep;
+    private bool canHide;
+    private Action onKeep;
+    private Action onHide;
 
     private void Awake()
     {
@@ -41,17 +66,12 @@ public class ItemViewer : MonoBehaviour
     private void Start()
     {
         if (panel != null) panel.SetActive(false);
-
-        if (Inventory.Instance != null)
-            Inventory.Instance.ItemAdded += OnItemAdded;
+        if (actionsRoot != null) actionsRoot.SetActive(false);
     }
 
     private void OnDestroy()
     {
         IsOpen = false;
-
-        if (Inventory.Instance != null)
-            Inventory.Instance.ItemAdded -= OnItemAdded;
     }
 
     private void Update()
@@ -61,32 +81,103 @@ public class ItemViewer : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        // Permitir fechar com ESC ou Espaço independentemente do frame de abertura
         if (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
         {
             Close();
+            return;
         }
-        else if (!ChangedThisFrame && kb.eKey.wasPressedThisFrame)
+
+        if (ChangedThisFrame) return;
+
+        if (pickupMode)
+        {
+            if (canKeep && kb.eKey.wasPressedThisFrame)
+            {
+                Choose(onKeep);
+                return;
+            }
+
+            if (canHide && kb.fKey.wasPressedThisFrame)
+            {
+                Choose(onHide);
+                return;
+            }
+
+            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)
+                CycleFrame(1);
+            else if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)
+                CycleFrame(-1);
+        }
+        else if (kb.eKey.wasPressedThisFrame)
         {
             Examine();
         }
     }
 
-    private void OnItemAdded(CharacterType character, ItemInfo item)
-    {
-        if (character != CharacterType.Axel) return;
+    // ---------- Abrir ----------
 
-        Show(item, notifyWhenClosed: false);
-    }
-
-    public void Show(ItemInfo item, bool notifyWhenClosed = false)
+    public void Show(ItemInfo item)
     {
         if (item == null) return;
 
+        pickupMode = false;
+        onKeep = null;
+        onHide = null;
+
+        Open(item);
+
+        if (actionsRoot != null) actionsRoot.SetActive(false);
+    }
+
+    public void ShowPickup(ItemInfo item, bool isPhoto, bool canKeepItem, bool canHideItem, Action keepAction, Action hideAction)
+    {
+        if (item == null) return;
+
+        pickupMode = true;
+        canKeep = canKeepItem;
+        canHide = canHideItem;
+        onKeep = keepAction;
+        onHide = hideAction;
+
+        Open(item);
+
+        if (actionsRoot != null) actionsRoot.SetActive(true);
+
+        if (keepRow != null) keepRow.SetActive(canKeep);
+        if (keepLabel != null) keepLabel.text = isPhoto ? photoText : keepText;
+
+        if (hideRow != null) hideRow.SetActive(canHide);
+        if (hideLabel != null) hideLabel.text = hideText;
+
+        ApplyKeyIcon(keepKeyImage, keySpriteE, "Keep Key Image (E)");
+        ApplyKeyIcon(hideKeyImage, keySpriteF, "Hide Key Image (F)");
+    }
+
+    private void ApplyKeyIcon(Image image, Sprite sprite, string fieldName)
+    {
+        if (image == null)
+        {
+            if (!warnedMissingIcons)
+            {
+                warnedMissingIcons = true;
+                Debug.LogWarning($"ItemViewer: falta atribuir o campo '{fieldName}'. Tem de ser um UI > Image dentro do Canvas (um Sprite Renderer não aparece aqui).", this);
+            }
+            return;
+        }
+
+        if (sprite != null) image.sprite = sprite;
+
+        image.gameObject.SetActive(true);
+        image.enabled = image.sprite != null;
+        image.color = Color.white;
+        image.preserveAspect = true;
+    }
+
+    private void Open(ItemInfo item)
+    {
         current = item;
         frameIndex = 0;
         zoomed = false;
-        notifyOnClose = notifyWhenClosed;
 
         IsOpen = true;
         lastChangeFrame = Time.frameCount;
@@ -95,27 +186,29 @@ public class ItemViewer : MonoBehaviour
         Refresh();
     }
 
+    // ---------- Fechar ----------
+
     public void Close()
     {
-        bool wasOpen = IsOpen;
-        ItemInfo closedItem = current;
-        bool shouldNotify = notifyOnClose;
-
         IsOpen = false;
         lastChangeFrame = Time.frameCount;
-        notifyOnClose = false;
 
         current = null;
-        if (panel != null)
-        {
-            panel.SetActive(false);
-        }
+        pickupMode = false;
+        onKeep = null;
+        onHide = null;
 
-        if (wasOpen && shouldNotify)
-        {
-            InspectionClosed?.Invoke(closedItem);
-        }
+        if (panel != null) panel.SetActive(false);
+        if (actionsRoot != null) actionsRoot.SetActive(false);
     }
+
+    private void Choose(Action action)
+    {
+        Close();
+        action?.Invoke();
+    }
+
+    // ---------- Examinar ----------
 
     private void Examine()
     {
@@ -126,6 +219,14 @@ public class ItemViewer : MonoBehaviour
         else
             zoomed = !zoomed;
 
+        Refresh();
+    }
+
+    private void CycleFrame(int direction)
+    {
+        if (current == null || current.FrameCount <= 1) return;
+
+        frameIndex = (frameIndex + direction + current.FrameCount) % current.FrameCount;
         Refresh();
     }
 
@@ -142,6 +243,5 @@ public class ItemViewer : MonoBehaviour
 
         if (nameText != null) nameText.text = current.name;
         if (descriptionText != null) descriptionText.text = current.description;
-        if (hintText != null) hintText.text = hint;
     }
 }
