@@ -20,24 +20,20 @@ public class CharacterSelect : NetworkBehaviour
     [SerializeField] private Button readyButton;
     [SerializeField] private TMP_Text statusText;
 
-    // -1 = ninguém escolhido ainda | 0 = Host é Axel (Cliente é Mike) | 1 = Host é Mike (Cliente é Axel)
     private NetworkVariable<int> hostChoice = new NetworkVariable<int>(
         -1,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
-    // Modo solo (sem rede): 0 = Axel | 1 = Mike | -1 = ninguém
     private int soloChoice = -1;
     private bool leaving;
 
     private bool IsSolo => GameSession.Mode == GameMode.Solo;
 
-    // ---------- Arranque ----------
 
     private void Start()
     {
-        // Online: quem trata de tudo é o OnNetworkSpawn
         if (!IsSolo) return;
 
         if (axelButton != null) axelButton.interactable = true;
@@ -58,7 +54,6 @@ public class CharacterSelect : NetworkBehaviour
 
         bool isHost = IsServer;
 
-        // Só o Host pode clicar nas personagens e no botão Pronto
         if (axelButton != null) axelButton.interactable = isHost;
         if (mikeButton != null) mikeButton.interactable = isHost;
 
@@ -77,9 +72,6 @@ public class CharacterSelect : NetworkBehaviour
         hostChoice.OnValueChanged -= OnHostChoiceChanged;
         base.OnNetworkDespawn();
     }
-
-    // ---------- Botões ----------
-
     public void SelectAxel()
     {
         if (leaving) return;
@@ -92,7 +84,7 @@ public class CharacterSelect : NetworkBehaviour
         }
 
         if (!IsServer) return;
-        hostChoice.Value = 0; // Host = Axel, Cliente = Mike
+        hostChoice.Value = 0;
     }
 
     public void SelectMike()
@@ -107,7 +99,7 @@ public class CharacterSelect : NetworkBehaviour
         }
 
         if (!IsServer) return;
-        hostChoice.Value = 1; // Host = Mike, Cliente = Axel
+        hostChoice.Value = 1;
     }
 
     public void ConfirmAndStartGame()
@@ -141,7 +133,7 @@ public class CharacterSelect : NetworkBehaviour
     {
         if (soloChoice == -1)
         {
-            if (statusText != null) statusText.text = "Escolhe a tua personagem";
+            if (statusText != null) statusText.text = "Choose your charather";
             return;
         }
 
@@ -149,7 +141,7 @@ public class CharacterSelect : NetworkBehaviour
         GameSession.Select(chosen);
 
         if (readyButton != null) readyButton.interactable = true;
-        if (statusText != null) statusText.text = $"Tu: {chosen} - Carrega em PRONTO";
+        if (statusText != null) statusText.text = $"You: {chosen} - Press READY";
     }
 
     private void OnHostChoiceChanged(int oldValue, int newValue)
@@ -162,11 +154,10 @@ public class CharacterSelect : NetworkBehaviour
         if (choice == -1)
         {
             if (statusText != null)
-                statusText.text = IsServer ? "Escolhe a tua personagem" : "A aguardar escolha do Host...";
+                statusText.text = IsServer ? "Choose your charather" : "Wainting for the host...";
             return;
         }
 
-        // Atribui automaticamente na GameSession local de cada PC
         CharacterType myCharacter;
         if (IsServer)
         {
@@ -186,12 +177,10 @@ public class CharacterSelect : NetworkBehaviour
         {
             CharacterType partnerCharacter = (myCharacter == CharacterType.Axel) ? CharacterType.Mike : CharacterType.Axel;
             statusText.text = IsServer
-                ? $"Tu: {myCharacter} | Parceiro: {partnerCharacter} - Carrega em PRONTO"
-                : $"Tu: {myCharacter} | Host: {partnerCharacter} — A aguardar o Host iniciar...";
+                ? $"You: {myCharacter} | Partner: {partnerCharacter} - Press READY"
+                : $"You: {myCharacter} | Host: {partnerCharacter} — Wainting for the host...";
         }
     }
-
-    // ---------- Cenas ----------
 
     private IEnumerator LoadNetworkSceneRoutine(string sceneName)
     {

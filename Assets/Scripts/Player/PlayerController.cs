@@ -33,27 +33,28 @@ public class PlayerController : MonoBehaviour
 
     private Rigidbody2D rb;
     private NetworkObject netObject;
-    private float moveInput;
+    private Vector2 moveInput;
     private string currentState = "";
     private bool controlled = true;
 
     // Jogador do outro PC: o movimento deduz-se pela posição que chega pela rede
     private Vector3 lastRemotePos;
     private float remoteMoveTimer;
-    private float remoteDirection = 1f;
+    private Vector2 remoteDirection = Vector2.right;
 
     public CharacterType Character => character;
 
-    // Online: só o PC dono deste personagem o controla. Solo: sempre verdadeiro.
     private bool IsNetworked => GameSession.Mode != GameMode.Solo && netObject != null;
     private bool OwnedLocally => !IsNetworked || netObject.IsOwner;
 
-    // Fica "não controlado" enquanto o inventário está aberto
     public bool IsControlled => controlled && OwnedLocally && !InventoryUI.IsOpen;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.gravityScale = 0f;
+        rb.freezeRotation = true;
+
         netObject = GetComponent<NetworkObject>();
 
         if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -68,14 +69,14 @@ public class PlayerController : MonoBehaviour
 
         if (!value)
         {
-            moveInput = 0f;
+            moveInput = Vector2.zero;
+            rb.linearVelocity = Vector2.zero;
             UpdateAnimation();
         }
     }
 
     private void Update()
     {
-        // Personagem do outro PC: animação e direção pela posição recebida
         if (!OwnedLocally)
         {
             UpdateRemote();
@@ -84,7 +85,7 @@ public class PlayerController : MonoBehaviour
 
         if (!IsControlled)
         {
-            moveInput = 0f;
+            moveInput = Vector2.zero;
             UpdateAnimation();
             return;
         }
@@ -92,20 +93,26 @@ public class PlayerController : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        bool left, right;
+        bool left, right, up, down;
 
         if (scheme == Scheme.WASD)
         {
             left = kb.aKey.isPressed;
             right = kb.dKey.isPressed;
+            up = kb.wKey.isPressed;
+            down = kb.sKey.isPressed;
         }
         else
         {
             left = kb.leftArrowKey.isPressed;
             right = kb.rightArrowKey.isPressed;
+            up = kb.upArrowKey.isPressed;
+            down = kb.downArrowKey.isPressed;
         }
 
-        moveInput = (right ? 1f : 0f) - (left ? 1f : 0f);
+        float x = (right ? 1f : 0f) - (left ? 1f : 0f);
+        float y = (up ? 1f : 0f) - (down ? 1f : 0f);
+        moveInput = new Vector2(x, y).normalized;
 
         ApplyFlip();
         UpdateAnimation();
@@ -113,24 +120,24 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateRemote()
     {
-        float dx = transform.position.x - lastRemotePos.x;
+        Vector2 delta = (Vector2)(transform.position - lastRemotePos);
         lastRemotePos = transform.position;
 
-        float speed = Mathf.Abs(dx) / Mathf.Max(Time.deltaTime, 0.0001f);
+        float dist = delta.magnitude;
+        float speed = dist / Mathf.Max(Time.deltaTime, 0.0001f);
 
         // Ignora saltos grandes (portas) e movimento mínimo
-        if (speed > 0.2f && Mathf.Abs(dx) < 1f)
+        if (speed > 0.2f && dist < 1f)
         {
             remoteMoveTimer = 0.12f;
-            remoteDirection = dx > 0f ? 1f : -1f;
+            remoteDirection = delta.normalized;
         }
         else
         {
             remoteMoveTimer -= Time.deltaTime;
         }
 
-        // O pequeno temporizador evita que a animação pisque entre atualizações da rede
-        moveInput = remoteMoveTimer > 0f ? remoteDirection : 0f;
+        moveInput = remoteMoveTimer > 0f ? remoteDirection : Vector2.zero;
 
         ApplyFlip();
         UpdateAnimation();
@@ -138,9 +145,9 @@ public class PlayerController : MonoBehaviour
 
     private void ApplyFlip()
     {
-        if (spriteRenderer == null || moveInput == 0f) return;
+        if (spriteRenderer == null || Mathf.Abs(moveInput.x) < 0.01f) return;
 
-        bool goingLeft = moveInput < 0f;
+        bool goingLeft = moveInput.x < 0f;
         spriteRenderer.flipX = spriteFacesRight ? goingLeft : !goingLeft;
     }
 
@@ -148,7 +155,7 @@ public class PlayerController : MonoBehaviour
     {
         if (animator == null || animator.runtimeAnimatorController == null) return;
 
-        bool isMoving = moveInput != 0f;
+        bool isMoving = moveInput.sqrMagnitude > 0.001f;
         string desired = isMoving ? walkStateName : idleStateName;
         if (desired == currentState) return;
 
@@ -166,11 +173,8 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // O personagem do outro PC é movido pela rede, não por nós
         if (!OwnedLocally) return;
 
-        Vector2 vel = rb.linearVelocity;
-        vel.x = moveInput * moveSpeed;
-        rb.linearVelocity = vel;
+        rb.linearVelocity = moveInput * moveSpeed;
     }
 }

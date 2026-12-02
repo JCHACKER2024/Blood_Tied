@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Choose Your character
+  m_text: Character Selection
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9a176c9ce794a7b47b439b9332611c5d, type: 2}
   m_sharedMaterial: {fileID: -6553218712069312906, guid: 9a176c9ce794a7b47b439b9332611c5d, type: 2}
