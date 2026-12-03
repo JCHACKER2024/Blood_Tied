@@ -73,4 +73,23 @@ public class InterrogationNetworkSync : NetworkBehaviour
         Debug.Log("[Rede] Ligação perdida durante o interrogatório.");
         PartnerLeft?.Invoke();
     }
+    public static void NotifyShowEnding()
+    {
+        if (!IsOnline) return;
+        Instance.ShowEndingServerRpc();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void ShowEndingServerRpc()
+    {
+        ShowEndingClientRpc();
+    }
+
+    [ClientRpc]
+    private void ShowEndingClientRpc()
+    {
+        InterrogationManager manager = FindAnyObjectByType<InterrogationManager>();
+        if (manager != null)
+            manager.TriggerEndingFromNetwork();
+    }
 }

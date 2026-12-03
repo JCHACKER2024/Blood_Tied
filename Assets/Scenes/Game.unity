@@ -7196,6 +7196,10 @@ MonoBehaviour:
   target: {fileID: 0}
   smoothTime: 0.15
   offsetX: 0
+  lockOrthographicSize: 1
+  targetOrthographicSize: 4.8
+  useFixedAspect: 1
+  fixedAspect: 1.7777778
 --- !u!1 &524519188
 GameObject:
   m_ObjectHideFlags: 0
@@ -13270,10 +13274,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   ShowTopMostFoldoutHeaderGroup: 1
-  durationSeconds: 300
+  durationSeconds: 60
   timeText: {fileID: 167751074}
   menuSceneName: Interrogation_Room
-  leaveNetworkOnFinish: 1
+  leaveNetworkOnFinish: 0
 --- !u!114 &1089540147
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16572,7 +16576,6 @@ MonoBehaviour:
   itemImage: {fileID: 1848505086}
   nameText: {fileID: 1512035496}
   descriptionText: {fileID: 392048957}
-  hintText: {fileID: 0}
   actionsRoot: {fileID: 1640024124}
   keepRow: {fileID: 1217861590}
   keepLabel: {fileID: 1008834665}
@@ -16586,7 +16589,6 @@ MonoBehaviour:
   hideKeyImage: {fileID: 293863530}
   keySpriteF: {fileID: 21300000, guid: 0e92cf0035f0c7c40bbf08fc841b8be2, type: 3}
   zoomScale: 1.5
-  hint: E - Examinar     Esc - Fechar
 --- !u!114 &1408625894
 MonoBehaviour:
   m_ObjectHideFlags: 0
