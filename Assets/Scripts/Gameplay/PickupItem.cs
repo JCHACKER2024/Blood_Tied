@@ -22,8 +22,13 @@ public class PickupItem : Interactable
     [Tooltip("O que o Mike vê no visualizador.")]
     [TextArea]
     [SerializeField] private string mikeDescription;
-    [Tooltip("Imagem principal (inventário e vista grande).")]
-    [SerializeField] private Sprite icon;
+
+    [Header("Sprites por Personagem (Inventário e Vista Grande)")]
+    [Tooltip("Imagem que o Axel vê e guarda no inventário (ex.: o objeto).")]
+    [FormerlySerializedAs("icon")]
+    [SerializeField] private Sprite axelIcon;
+    [Tooltip("Imagem que o Mike vê e guarda no inventário (ex.: foto do objeto). Se ficar vazio, usa a do Axel.")]
+    [SerializeField] private Sprite mikeIcon;
     [Tooltip("Frames extra ao examinar. Vazio = sem frames extra.")]
     [SerializeField] private Sprite[] examineFrames;
 
@@ -68,7 +73,8 @@ public class PickupItem : Interactable
     private ItemInfo CreateItemInfo(CharacterType who)
     {
         string text = who == CharacterType.Mike ? mikeDescription : axelDescription;
-        return new ItemInfo(itemName, text, icon, examineFrames);
+        Sprite chosenIcon = (who == CharacterType.Mike && mikeIcon != null) ? mikeIcon : axelIcon;
+        return new ItemInfo(itemName, text, chosenIcon, examineFrames);
     }
 
     public override string GetInteractPrompt(PlayerController player)
