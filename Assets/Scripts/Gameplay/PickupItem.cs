@@ -5,6 +5,14 @@ using UnityEngine.UI;
 
 public class PickupItem : Interactable
 {
+    [Header("Sprites no Mapa")]
+    [Tooltip("Opcional: SpriteRenderer do item. Se ficar vazio, procura neste objeto ou nos filhos.")]
+    [SerializeField] private SpriteRenderer targetRenderer;
+    [Tooltip("Sprite normal do item no mapa. Se ficar vazio, usa o que já está no SpriteRenderer.")]
+    [SerializeField] private Sprite normalSprite;
+    [Tooltip("Sprite quando o jogador está perto e pode interagir.")]
+    [SerializeField] private Sprite highlightedSprite;
+
     [Header("Info do item")]
     [SerializeField] private string itemName = "Pista";
     [Tooltip("O que o Axel vê no visualizador.")]
@@ -39,6 +47,22 @@ public class PickupItem : Interactable
     {
         if (progressContainer != null)
             progressContainer.SetActive(false);
+
+        if (targetRenderer == null)
+            targetRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (targetRenderer != null && normalSprite == null)
+            normalSprite = targetRenderer.sprite;
+    }
+
+    public override void SetHighlighted(bool highlighted, PlayerController player)
+    {
+        base.SetHighlighted(highlighted, player);
+
+        if (targetRenderer == null) return;
+
+        bool canShowHighlight = highlighted && highlightedSprite != null && CanInteract(player);
+        targetRenderer.sprite = canShowHighlight ? highlightedSprite : normalSprite;
     }
 
     private ItemInfo CreateItemInfo(CharacterType who)
@@ -116,6 +140,10 @@ public class PickupItem : Interactable
         {
             Destroy(gameObject);
         }
+        else if (targetRenderer != null && !CanInteract(player))
+        {
+            targetRenderer.sprite = normalSprite;
+        }
     }
 
     // Escolha "Hide"
@@ -141,6 +169,8 @@ public class PickupItem : Interactable
     private IEnumerator HideRoutine(PlayerController player)
     {
         isBeingHidden = true;
+        if (targetRenderer != null) targetRenderer.sprite = normalSprite;
+
         Vector3 startPos = player.transform.position;
         float elapsed = 0f;
 
