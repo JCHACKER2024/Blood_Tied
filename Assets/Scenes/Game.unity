@@ -10283,12 +10283,12 @@ MonoBehaviour:
   animator: {fileID: 713449672}
   spriteRenderer: {fileID: 713449667}
   spriteFacesRight: 0
-  useFlipForWalk: 1
-  flipIdleWithFacing: 0
-  idleFlipWhenLeft: 1
-  idleStateName: Idle_Mike
-  walkLeftStateName: Walk_Mike
-  walkRightStateName: Walk_Mike
+  useFlipForWalk: 0
+  useFlipForIdle: 0
+  idleLeftStateName: Idle_Mike_Left
+  idleRightStateName: Idle_Mike_Right
+  walkLeftStateName: Walk_Mike_Left
+  walkRightStateName: Walk_Mike_Right
   idleAnimSpeed: 1
   walkAnimSpeed: 1
 --- !u!212 &713449667
@@ -10340,12 +10340,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4233700018864606936, guid: 6eca2b1432ecdcb4ba0f94f9f10f16c9, type: 3}
+  m_Sprite: {fileID: -7880638018402506654, guid: 667d648c8b5d2b847afeb505dbeeb905, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.95, y: 2.15}
+  m_Size: {x: 1.6, y: 4.8}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -10425,7 +10425,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 10, y: -4, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
@@ -23600,9 +23600,9 @@ MonoBehaviour:
   spriteRenderer: {fileID: 1795267280}
   spriteFacesRight: 0
   useFlipForWalk: 0
-  flipIdleWithFacing: 1
-  idleFlipWhenLeft: 0
-  idleStateName: Idle_Axel
+  useFlipForIdle: 0
+  idleLeftStateName: Idle_Axel_Left
+  idleRightStateName: Idle_Axel_Right
   walkLeftStateName: Walk_Axel_Left
   walkRightStateName: Walk_Axel_Right
   idleAnimSpeed: 1
