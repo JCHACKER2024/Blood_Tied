@@ -21,11 +21,18 @@ public class PlayerController : MonoBehaviour
     [Header("Visuals")]
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [Tooltip("Só usado se 'Use Flip For Walk' ou 'Use Flip For Idle' estiver ativo.")]
     [SerializeField] private bool spriteFacesRight = false;
+    [Tooltip("Desliga quando tens animações separadas de Walk para esquerda e direita.")]
+    [SerializeField] private bool useFlipForWalk = false;
+    [Tooltip("Desliga quando tens animações separadas de Idle para esquerda e direita.")]
+    [SerializeField] private bool useFlipForIdle = false;
 
     [Header("Animation States")]
-    [SerializeField] private string idleStateName = "Alex_Idle";
-    [SerializeField] private string walkStateName = "Alex_Walk";
+    [SerializeField] private string idleLeftStateName = "Idle_Left";
+    [SerializeField] private string idleRightStateName = "Idle_Right";
+    [SerializeField] private string walkLeftStateName = "Walk_Left";
+    [SerializeField] private string walkRightStateName = "Walk_Right";
 
     [Header("Animation Speed")]
     [SerializeField] private float idleAnimSpeed = 1f;
@@ -36,6 +43,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;
     private string currentState = "";
     private bool controlled = true;
+    private bool facingLeft = false;
 
     // Jogador do outro PC: o movimento deduz-se pela posição que chega pela rede
     private Vector3 lastRemotePos;
@@ -114,7 +122,7 @@ public class PlayerController : MonoBehaviour
         float y = (up ? 1f : 0f) - (down ? 1f : 0f);
         moveInput = new Vector2(x, y).normalized;
 
-        ApplyFlip();
+        UpdateFacingDirection();
         UpdateAnimation();
     }
 
@@ -139,16 +147,27 @@ public class PlayerController : MonoBehaviour
 
         moveInput = remoteMoveTimer > 0f ? remoteDirection : Vector2.zero;
 
-        ApplyFlip();
+        UpdateFacingDirection();
         UpdateAnimation();
     }
 
-    private void ApplyFlip()
+    private void UpdateFacingDirection()
     {
-        if (spriteRenderer == null || Mathf.Abs(moveInput.x) < 0.01f) return;
+        if (Mathf.Abs(moveInput.x) >= 0.01f)
+            facingLeft = moveInput.x < 0f;
 
-        bool goingLeft = moveInput.x < 0f;
-        spriteRenderer.flipX = spriteFacesRight ? goingLeft : !goingLeft;
+        if (spriteRenderer == null) return;
+
+        bool isMoving = moveInput.sqrMagnitude > 0.001f;
+        bool useFlip = isMoving ? useFlipForWalk : useFlipForIdle;
+
+        if (!useFlip)
+        {
+            spriteRenderer.flipX = false;
+            return;
+        }
+
+        spriteRenderer.flipX = spriteFacesRight ? facingLeft : !facingLeft;
     }
 
     private void UpdateAnimation()
@@ -156,7 +175,9 @@ public class PlayerController : MonoBehaviour
         if (animator == null || animator.runtimeAnimatorController == null) return;
 
         bool isMoving = moveInput.sqrMagnitude > 0.001f;
-        string desired = isMoving ? walkStateName : idleStateName;
+        string walkState = facingLeft ? walkLeftStateName : walkRightStateName;
+        string idleState = facingLeft ? idleLeftStateName : idleRightStateName;
+        string desired = isMoving ? walkState : idleState;
         if (desired == currentState) return;
 
         currentState = desired;

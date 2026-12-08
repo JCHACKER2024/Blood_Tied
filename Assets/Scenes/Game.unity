@@ -10283,8 +10283,12 @@ MonoBehaviour:
   animator: {fileID: 713449672}
   spriteRenderer: {fileID: 713449667}
   spriteFacesRight: 0
+  useFlipForWalk: 1
+  flipIdleWithFacing: 0
+  idleFlipWhenLeft: 1
   idleStateName: Idle_Mike
-  walkStateName: Walk_Mike
+  walkLeftStateName: Walk_Mike
+  walkRightStateName: Walk_Mike
   idleAnimSpeed: 1
   walkAnimSpeed: 1
 --- !u!212 &713449667
@@ -23427,10 +23431,10 @@ GameObject:
   - component: {fileID: 1795267279}
   - component: {fileID: 1795267278}
   - component: {fileID: 1795267282}
-  - component: {fileID: 1795267283}
   - component: {fileID: 1795267284}
   - component: {fileID: 1795267285}
   - component: {fileID: 1795267287}
+  - component: {fileID: 1795267288}
   m_Layer: 0
   m_Name: Axel
   m_TagString: Untagged
@@ -23551,12 +23555,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 938129586416686111, guid: 8ce3eaf27334fff4592367b37d6dd77c, type: 3}
+  m_Sprite: {fileID: 1920564826632470840, guid: 4ac250e9d9eec4747b505de210196d81, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.81, y: 2.15}
+  m_Size: {x: 1.4, y: 4.8}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -23572,7 +23576,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 8, y: -4, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
@@ -23592,35 +23596,17 @@ MonoBehaviour:
   character: 0
   scheme: 0
   moveSpeed: 5
-  animator: {fileID: 1795267283}
+  animator: {fileID: 1795267288}
   spriteRenderer: {fileID: 1795267280}
   spriteFacesRight: 0
-  idleStateName: Idle_Alex
-  walkStateName: Walk_Alex
+  useFlipForWalk: 0
+  flipIdleWithFacing: 1
+  idleFlipWhenLeft: 0
+  idleStateName: Idle_Axel
+  walkLeftStateName: Walk_Axel_Left
+  walkRightStateName: Walk_Axel_Right
   idleAnimSpeed: 1
   walkAnimSpeed: 1
---- !u!95 &1795267283
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1795267276}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: bd53ce5a27d44ea4ca62606d6ce18b23, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &1795267284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23709,6 +23695,28 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!95 &1795267288
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795267276}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c748599e17731f643a32b2f9f7208563, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1804680448
 GameObject:
   m_ObjectHideFlags: 0
