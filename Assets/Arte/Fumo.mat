@@ -51,10 +51,10 @@ Material:
     m_Ints: []
     m_Floats:
     - _PixelDensity: 600
-    - _Size: 250
+    - _Size: 400
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 0.1176471}
-    - _Speed: {r: 0.01, g: 0, b: 0, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 0.05882353}
+    - _Speed: {r: 0.002, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

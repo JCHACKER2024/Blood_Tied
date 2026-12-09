@@ -694,48 +694,8 @@ MonoBehaviour:
   hiddenHideBonus: 2
   axelGoodHideItems: []
   mikeGoodHideItems: []
-  axelQuestions:
-  - triggerItem: 
-    question: "Como come\xE7ou o inc\xEAndio nesta casa?"
-    choices:
-    - text: Foi apenas um curto-circuito numa tomada velha.
-      isCorrect: 0
-      requiredItem: 
-      axelDelta: -1
-      mikeDelta: 0
-    - text: "Algu\xE9m deixou uma panela esquecida no fog\xE3o."
-      isCorrect: 0
-      requiredItem: 
-      axelDelta: -1
-      mikeDelta: 0
-    - text: O Mike deixou cair este isqueiro perto das chamas.
-      isCorrect: 1
-      requiredItem: Isqueiro do Mike
-      axelDelta: 3
-      mikeDelta: -3
-    goodReply: Descobriste a arma do crime. Interressante...
-    badReply: "Essa hist\xF3ria n\xE3o bate certo com as marcas de igni\xE7\xE3o que encontr\xE1mos."
-  mikeQuestions:
-  - triggerItem: 
-    question: Tens provas de que o Axel andava a planear algo contra ti?
-    choices:
-    - text: '[Mostrar foto da janela partida]'
-      isCorrect: 0
-      requiredItem: 
-      axelDelta: 0
-      mikeDelta: -1
-    - text: "[Abanar a cabe\xE7a e apontar para o corredor]"
-      isCorrect: 0
-      requiredItem: 
-      axelDelta: 0
-      mikeDelta: -1
-    - text: "[Mostrar foto: Di\xE1rio Pessoal do Axel]"
-      isCorrect: 1
-      requiredItem: "Di\xE1rio Pessoal do Axel"
-      axelDelta: -3
-      mikeDelta: 3
-    goodReply: 
-    badReply: "Essa fotografia n\xE3o mostra nada relevante para o caso."
+  axelQuestions: []
+  mikeQuestions: []
   fallbackCharacter: 0
   axelWinsEnding:
     title: ' Innocent'
