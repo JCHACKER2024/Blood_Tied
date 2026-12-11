@@ -15,13 +15,21 @@ public class PickupItem : Interactable
 
     [Header("Info do item")]
     [SerializeField] private string itemName = "Pista";
-    [Tooltip("O que o Axel vê no visualizador.")]
+
+    [Tooltip("Descrição que fica guardada no inventário / câmara.")]
+    [TextArea]
+    [SerializeField] private string inventoryDescription;
+
+    [Tooltip("Pensamento do Axel ao inspecionar no mapa (antes de apanhar).")]
     [TextArea]
     [FormerlySerializedAs("description")]
-    [SerializeField] private string axelDescription;
-    [Tooltip("O que o Mike vê no visualizador.")]
+    [FormerlySerializedAs("axelDescription")]
+    [SerializeField] private string axelThoughts;
+
+    [Tooltip("Pensamento do Mike ao inspecionar no mapa (antes de apanhar).")]
     [TextArea]
-    [SerializeField] private string mikeDescription;
+    [FormerlySerializedAs("mikeDescription")]
+    [SerializeField] private string mikeThoughts;
 
     [Header("Sprites por Personagem (Inventário e Vista Grande)")]
     [Tooltip("Imagem que o Axel vê e guarda no inventário (ex.: o objeto).")]
@@ -70,9 +78,22 @@ public class PickupItem : Interactable
         targetRenderer.sprite = canShowHighlight ? highlightedSprite : normalSprite;
     }
 
-    private ItemInfo CreateItemInfo(CharacterType who)
+    // Cria a info com os THOUGHTS para mostrar na inspeção antes de apanhar
+    private ItemInfo CreateInspectInfo(CharacterType who)
     {
-        string text = who == CharacterType.Mike ? mikeDescription : axelDescription;
+        string text = who == CharacterType.Mike ? mikeThoughts : axelThoughts;
+        Sprite chosenIcon = (who == CharacterType.Mike && mikeIcon != null) ? mikeIcon : axelIcon;
+        return new ItemInfo(itemName, text, chosenIcon, examineFrames);
+    }
+
+    // Cria a info com a DESCRIPTION para guardar no inventário
+    private ItemInfo CreateInventoryInfo(CharacterType who)
+    {
+        // Se te esqueceres de preencher a inventoryDescription num item, usa os thoughts como fallback
+        string text = !string.IsNullOrWhiteSpace(inventoryDescription)
+            ? inventoryDescription
+            : (who == CharacterType.Mike ? mikeThoughts : axelThoughts);
+
         Sprite chosenIcon = (who == CharacterType.Mike && mikeIcon != null) ? mikeIcon : axelIcon;
         return new ItemInfo(itemName, text, chosenIcon, examineFrames);
     }
@@ -115,8 +136,9 @@ public class PickupItem : Interactable
 
         CharacterType who = player.Character;
 
+        // Mostra os Thoughts ao inspecionar no mapa
         ItemViewer.Instance.ShowPickup(
-            CreateItemInfo(who),
+            CreateInspectInfo(who),
             who == CharacterType.Mike,
             CanKeep(player),
             CanHide(),
@@ -135,7 +157,8 @@ public class PickupItem : Interactable
             return;
         }
 
-        Inventory.Instance.Add(player.Character, CreateItemInfo(player.Character));
+        // Guarda a Description no inventário
+        Inventory.Instance.Add(player.Character, CreateInventoryInfo(player.Character));
         GameSession.RegisterCollected(itemName);
 
         bool removed = player.Character == CharacterType.Axel;
