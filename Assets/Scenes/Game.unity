@@ -17164,7 +17164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   ShowTopMostFoldoutHeaderGroup: 1
-  durationSeconds: 150
+  durationSeconds: 300
   timeText: {fileID: 167751074}
   menuSceneName: Interrogation_Room
   leaveNetworkOnFinish: 0
