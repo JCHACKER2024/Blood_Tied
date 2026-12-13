@@ -869,7 +869,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &86693423
 GameObject:
@@ -4293,7 +4293,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &167751073
 GameObject:
@@ -4495,7 +4495,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!4 &170052589
 Transform:
@@ -5613,7 +5613,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &256041684
 GameObject:
@@ -6643,7 +6643,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &364977260
 GameObject:
@@ -11496,7 +11496,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &700535241
 GameObject:
@@ -12280,7 +12280,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &727047138
 GameObject:
@@ -13424,7 +13424,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &857583003
 GameObject:
@@ -13699,7 +13699,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &881140469
 GameObject:
@@ -15111,7 +15111,7 @@ Transform:
   m_GameObject: {fileID: 946423835}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 8, y: -2.5, z: 0}
+  m_LocalPosition: {x: 8, y: -2.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15760,7 +15760,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1004951245
 GameObject:
@@ -16320,7 +16320,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1038754543
 GameObject:
@@ -17057,7 +17057,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1089540141
 GameObject:
@@ -17164,7 +17164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   ShowTopMostFoldoutHeaderGroup: 1
-  durationSeconds: 300
+  durationSeconds: 30
   timeText: {fileID: 167751074}
   menuSceneName: Interrogation_Room
   leaveNetworkOnFinish: 0
@@ -19835,7 +19835,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1262962296
 GameObject:
@@ -21555,7 +21555,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1468730991
 GameObject:
@@ -22531,7 +22531,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1520614431
 GameObject:
@@ -26073,7 +26073,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1774226158
 GameObject:
@@ -26455,7 +26455,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1793207286
 GameObject:
@@ -27953,7 +27953,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1889611792
 GameObject:
@@ -28153,7 +28153,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &1893182147
 GameObject:
@@ -29715,7 +29715,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 6}
+  m_Size: {x: 3, y: 10}
   m_EdgeRadius: 0
 --- !u!1 &2002212236
 GameObject:
