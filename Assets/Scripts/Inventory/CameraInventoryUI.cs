@@ -31,12 +31,9 @@ public class CameraInventoryUI : MonoBehaviour
 
     [Header("Textos")]
     [SerializeField] private TMP_Text descriptionText;
-    [SerializeField] private TMP_Text countText;
-    [Tooltip("{0} = número de fotos. Ex: 'FOTOS {0}'")]
-    [SerializeField] private string countFormat = "{0}";
     [SerializeField] private string emptyDescription = "Ainda sem fotos.";
 
-    [Header("Botões da câmara (opcional)")]
+    [Header("Botões da câmara")]
     [SerializeField] private Button upButton;
     [SerializeField] private Button downButton;
     [SerializeField] private Button leftButton;
@@ -86,17 +83,13 @@ public class CameraInventoryUI : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        // Se a foto em grande estiver aberta: E ou Esc fecham-na
         if (bigOpen)
         {
             if (kb.escapeKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame)
-            {
                 CloseBig();
-            }
-            return; // Bloqueia a navegação da grelha enquanto a foto está em grande
+            return;
         }
 
-        // Navegação normal na grelha da câmara
         if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
             Move(-1, 0);
         else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
@@ -106,7 +99,7 @@ public class CameraInventoryUI : MonoBehaviour
         else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
             Move(0, 1);
         else if (kb.eKey.wasPressedThisFrame)
-            OpenBig(); // Tecla E abre a foto selecionada em grande
+            OpenBig();
         else if (kb.escapeKey.wasPressedThisFrame)
             Close();
         else if (kb.iKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame)
@@ -164,14 +157,13 @@ public class CameraInventoryUI : MonoBehaviour
         UpdateDescription(item);
     }
 
-    // Chamado quando se clica diretamente numa foto com o rato
     public void OnSlotClicked(ItemInfo item)
     {
         int index = IndexOf(item);
         if (index < 0) return;
 
         SetSelected(index);
-        OpenBig(); // Clicar abre logo em grande diretamente
+        OpenBig();
     }
 
     public void CloseBig()
@@ -238,9 +230,6 @@ public class CameraInventoryUI : MonoBehaviour
 
             slots[i].Setup(this, i < items.Count ? items[i] : null);
         }
-
-        if (countText != null)
-            countText.text = string.Format(countFormat, items.Count);
     }
 
     private void UpdateSelection()
