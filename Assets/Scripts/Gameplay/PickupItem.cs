@@ -78,7 +78,6 @@ public class PickupItem : Interactable
         targetRenderer.sprite = canShowHighlight ? highlightedSprite : normalSprite;
     }
 
-    // Cria a info com os THOUGHTS para mostrar na inspeção antes de apanhar
     private ItemInfo CreateInspectInfo(CharacterType who)
     {
         string text = who == CharacterType.Mike ? mikeThoughts : axelThoughts;
@@ -86,10 +85,8 @@ public class PickupItem : Interactable
         return new ItemInfo(itemName, text, chosenIcon, examineFrames);
     }
 
-    // Cria a info com a DESCRIPTION para guardar no inventário
     private ItemInfo CreateInventoryInfo(CharacterType who)
     {
-        // Se te esqueceres de preencher a inventoryDescription num item, usa os thoughts como fallback
         string text = !string.IsNullOrWhiteSpace(inventoryDescription)
             ? inventoryDescription
             : (who == CharacterType.Mike ? mikeThoughts : axelThoughts);
@@ -136,14 +133,14 @@ public class PickupItem : Interactable
 
         CharacterType who = player.Character;
 
-        // Mostra os Thoughts ao inspecionar no mapa
         ItemViewer.Instance.ShowPickup(
             CreateInspectInfo(who),
             who == CharacterType.Mike,
             CanKeep(player),
             CanHide(),
             () => Keep(player),
-            () => TryHide(player));
+            () => TryHide(player),
+            player);
     }
 
     private void Keep(PlayerController player)
@@ -157,7 +154,6 @@ public class PickupItem : Interactable
             return;
         }
 
-        // Guarda a Description no inventário
         Inventory.Instance.Add(player.Character, CreateInventoryInfo(player.Character));
         GameSession.RegisterCollected(itemName);
 
@@ -175,7 +171,6 @@ public class PickupItem : Interactable
         }
     }
 
-    // Escolha "Hide"
     private void TryHide(PlayerController player)
     {
         if (this == null || !gameObject.activeInHierarchy) return;

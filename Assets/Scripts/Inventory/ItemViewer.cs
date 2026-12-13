@@ -51,8 +51,10 @@ public class ItemViewer : MonoBehaviour
     private bool warnedMissingIcons;
 
     private bool pickupMode;
+    private bool currentIsPhoto;
     private bool canKeep;
     private bool canHide;
+    private PlayerController actingPlayer;
     private Action onKeep;
     private Action onHide;
 
@@ -93,7 +95,7 @@ public class ItemViewer : MonoBehaviour
         {
             if (canKeep && kb.eKey.wasPressedThisFrame)
             {
-                Choose(onKeep);
+                TriggerKeepWithAnimation();
                 return;
             }
 
@@ -121,6 +123,8 @@ public class ItemViewer : MonoBehaviour
         if (item == null) return;
 
         pickupMode = false;
+        currentIsPhoto = false;
+        actingPlayer = null;
         onKeep = null;
         onHide = null;
 
@@ -129,13 +133,22 @@ public class ItemViewer : MonoBehaviour
         if (actionsRoot != null) actionsRoot.SetActive(false);
     }
 
-    public void ShowPickup(ItemInfo item, bool isPhoto, bool canKeepItem, bool canHideItem, Action keepAction, Action hideAction)
+    public void ShowPickup(
+        ItemInfo item,
+        bool isPhoto,
+        bool canKeepItem,
+        bool canHideItem,
+        Action keepAction,
+        Action hideAction,
+        PlayerController player = null)
     {
         if (item == null) return;
 
         pickupMode = true;
+        currentIsPhoto = isPhoto;
         canKeep = canKeepItem;
         canHide = canHideItem;
+        actingPlayer = player;
         onKeep = keepAction;
         onHide = hideAction;
 
@@ -151,6 +164,20 @@ public class ItemViewer : MonoBehaviour
 
         ApplyKeyIcon(keepKeyImage, keySpriteE, "Keep Key Image (E)");
         ApplyKeyIcon(hideKeyImage, keySpriteF, "Hide Key Image (F)");
+    }
+
+    private void TriggerKeepWithAnimation()
+    {
+        Action actionToRun = onKeep;
+        bool isPhotoAction = currentIsPhoto;
+        PlayerController playerToAnimate = actingPlayer;
+
+        Close();
+
+        if (playerToAnimate != null)
+            playerToAnimate.PlayActionAnimation(isPhotoAction, actionToRun);
+        else
+            actionToRun?.Invoke();
     }
 
     private void ApplyKeyIcon(Image image, Sprite sprite, string fieldName)
@@ -195,6 +222,8 @@ public class ItemViewer : MonoBehaviour
 
         current = null;
         pickupMode = false;
+        currentIsPhoto = false;
+        actingPlayer = null;
         onKeep = null;
         onHide = null;
 

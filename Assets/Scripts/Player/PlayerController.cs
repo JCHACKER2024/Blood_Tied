@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,9 +36,17 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private string walkLeftStateName = "Walk_Left";
     [SerializeField] private string walkRightStateName = "Walk_Right";
 
+    [Header("Action Animation States")]
+    [SerializeField] private string pickupLeftStateName = "Pickup_Left";
+    [SerializeField] private string pickupRightStateName = "Pickup_Right";
+    [SerializeField] private string photoLeftStateName = "Photo_Left";
+    [SerializeField] private string photoRightStateName = "Photo_Right";
+    [SerializeField] private float fallbackActionDuration = 0.6f;
+
     [Header("Animation Speed")]
     [SerializeField] private float idleAnimSpeed = 1f;
     [SerializeField] private float walkAnimSpeed = 1f;
+    [SerializeField] private float actionAnimSpeed = 1f;
 
     private Rigidbody2D rb;
     private NetworkObject netObject;
@@ -44,6 +54,7 @@ public class PlayerController : MonoBehaviour
     private string currentState = "";
     private bool controlled = true;
     private bool facingLeft = false;
+    private bool actionPlaying = false;
 
     // Jogador do outro PC: o movimento deduz-se pela posição que chega pela rede
     private Vector3 lastRemotePos;
@@ -55,7 +66,7 @@ public class PlayerController : MonoBehaviour
     private bool IsNetworked => GameSession.Mode != GameMode.Solo && netObject != null;
     private bool OwnedLocally => !IsNetworked || netObject.IsOwner;
 
-    public bool IsControlled => controlled && OwnedLocally && !InventoryUI.IsOpen;
+    public bool IsControlled => controlled && OwnedLocally && !InventoryUI.IsOpen && !actionPlaying;
 
     private void Awake()
     {
@@ -83,11 +94,70 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void PlayActionAnimation(bool isPhoto, Action onComplete)
+    {
+        if (actionPlaying)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        StartCoroutine(PlayActionRoutine(isPhoto, onComplete));
+    }
+
+    private IEnumerator PlayActionRoutine(bool isPhoto, Action onComplete)
+    {
+        actionPlaying = true;
+        moveInput = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+
+        string desiredState = isPhoto
+            ? (facingLeft ? photoLeftStateName : photoRightStateName)
+            : (facingLeft ? pickupLeftStateName : pickupRightStateName);
+
+        float waitTime = fallbackActionDuration;
+
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            int stateHash = Animator.StringToHash(desiredState);
+            if (animator.HasState(0, stateHash))
+            {
+                currentState = desiredState;
+                float speed = Mathf.Max(0.01f, actionAnimSpeed);
+                animator.speed = speed;
+                animator.Play(desiredState, 0, 0f);
+
+                yield return null; // deixa o Animator entrar no estado para ler a duração
+
+                AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+                if (info.shortNameHash == stateHash && info.length > 0f)
+                    waitTime = info.length / speed;
+            }
+            else
+            {
+                Debug.LogWarning($"{name}: o estado '{desiredState}' não existe no Animator. Confirma o nome no Player Controller.", this);
+            }
+        }
+
+        yield return new WaitForSeconds(waitTime);
+
+        actionPlaying = false;
+        currentState = "";
+        UpdateAnimation();
+        onComplete?.Invoke();
+    }
+
     private void Update()
     {
         if (!OwnedLocally)
         {
             UpdateRemote();
+            return;
+        }
+
+        if (actionPlaying)
+        {
+            moveInput = Vector2.zero;
             return;
         }
 
@@ -172,6 +242,7 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateAnimation()
     {
+        if (actionPlaying) return;
         if (animator == null || animator.runtimeAnimatorController == null) return;
 
         bool isMoving = moveInput.sqrMagnitude > 0.001f;
@@ -195,6 +266,12 @@ public class PlayerController : MonoBehaviour
     private void FixedUpdate()
     {
         if (!OwnedLocally) return;
+
+        if (actionPlaying)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
 
         rb.linearVelocity = moveInput * moveSpeed;
     }
