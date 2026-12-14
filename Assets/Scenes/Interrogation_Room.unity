@@ -857,6 +857,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InterrogationManager
   fallbackCharacter: 0
+  grantTestItemsIfEmpty: 1
+  testItems:
+  - Family Photo (Axel & Parent/s)
+  - Family Photo (Mike & Parent/s)
+  - Party Invite
+  - Gasoline Canister
+  - Hand Sanitizer
+  - Antidepressants
+  - Axel's Laptop
+  - Torn Photos of Axel
+  - Burnt Flowers
   characterInvestigationImage: {fileID: 1152567946}
   characterInvestigationAnimator: {fileID: 1152567948}
   axelInvestigationStateName: Axel_Investigation
@@ -2335,7 +2346,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.00087182655}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1041238071
@@ -3371,7 +3382,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 300, y: -50}
-  m_SizeDelta: {x: 400, y: 400}
+  m_SizeDelta: {x: 500, y: 400}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1682729834
 MonoBehaviour:

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8d47594317c0c4647bc6820051324361
+guid: 888932e5076cdf9458d6c162da9dd31d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6103496414218150292
-    second: lighterM_0
+      213: -3079125019161655416
+    second: knoxs_orbituary_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: lighterM_0
+      name: knoxs_orbituary_0
       rect:
         serializedVersion: 2
-        x: 99
-        y: 9
-        width: 312
-        height: 482
+        x: 69
+        y: 0
+        width: 382
+        height: 500
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c6e18a659560c4ba0800000000000000
-      internalID: -6103496414218150292
+      spriteID: 8870ad5eb10c445d0800000000000000
+      internalID: -3079125019161655416
       vertices: []
       indices: 
       edges: []
@@ -127,7 +127,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      lighterM_0: -6103496414218150292
+      knoxs_orbituary_0: -3079125019161655416
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

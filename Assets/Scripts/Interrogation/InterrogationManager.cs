@@ -23,6 +23,23 @@ public class InterrogationManager : MonoBehaviour
     [Tooltip("Usado apenas se abrires a cena diretamente no editor sem seleção prévia.")]
     [SerializeField] private CharacterType fallbackCharacter = CharacterType.Axel;
 
+    [Header("Teste rápido (sem itens no inventário)")]
+    [Tooltip("Se ativo e o inventário estiver vazio, adiciona itens de teste para poderes testar entregas sem sair do interrogatório.")]
+    [SerializeField] private bool grantTestItemsIfEmpty = false;
+    [SerializeField]
+    private string[] testItems =
+    {
+        "Family Photo (Axel & Parent/s)",
+        "Family Photo (Mike & Parent/s)",
+        "Party Invite",
+        "Gasoline Canister",
+        "Hand Sanitizer",
+        "Antidepressants",
+        "Axel's Laptop",
+        "Torn Photos of Axel",
+        BurntFlowersName
+    };
+
     [Header("Personagem Sentado na Mesa (Animação)")]
     [SerializeField] private Image characterInvestigationImage;
     [SerializeField] private Animator characterInvestigationAnimator;
@@ -143,6 +160,15 @@ public class InterrogationManager : MonoBehaviour
         character = GameSession.SelectedCharacter ?? fallbackCharacter;
         axelScore = Mathf.Max(0, GameSession.GetScore(CharacterType.Axel));
         mikeScore = Mathf.Max(0, GameSession.GetScore(CharacterType.Mike));
+
+        if (grantTestItemsIfEmpty && GameSession.GetItems(character).Count == 0 && testItems != null)
+        {
+            foreach (string tName in testItems)
+            {
+                if (!string.IsNullOrWhiteSpace(tName))
+                    GameSession.AddItem(character, new ItemInfo(tName.Trim(), "Item de teste", null, null));
+            }
+        }
 
         SetupInvestigationCharacter();
 
@@ -506,7 +532,9 @@ public class InterrogationManager : MonoBehaviour
             return;
         }
 
-        if (!inAndWhatElseLoop && questionIndex >= 4)
+        if (inAndWhatElseLoop)
+            finishedQuestions = true;
+        else if (questionIndex >= 4)
             inAndWhatElseLoop = true;
 
         SetContinueVisible(true);
@@ -685,6 +713,8 @@ public class InterrogationManager : MonoBehaviour
 
         if (inAndWhatElseLoop)
             finishedQuestions = true;
+        else if (questionIndex >= 4)
+            inAndWhatElseLoop = true;
 
         SetContinueVisible(true);
     }
