@@ -21087,7 +21087,7 @@ GameObject:
   - component: {fileID: 1458424506}
   - component: {fileID: 1458424505}
   m_Layer: 0
-  m_Name: Cigar Pack
+  m_Name: Cigarette Pack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21126,7 +21126,7 @@ MonoBehaviour:
   targetRenderer: {fileID: 0}
   normalSprite: {fileID: 0}
   highlightedSprite: {fileID: 0}
-  itemName: Cigar Pack
+  itemName: Cigarette Pack
   inventoryDescription: A pack of cigars who were left untouched by the house fire.
   axelThoughts: Here they are. I could really use one right now.
   mikeThoughts: He's gotta stop using these.
