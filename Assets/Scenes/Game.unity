@@ -17262,13 +17262,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   prompt: {fileID: 1484360494}
   targetRenderer: {fileID: 1034731176}
-  normalSprite: {fileID: 21300000, guid: 04d688fe9a9126149b4226d61f329500, type: 3}
-  highlightedSprite: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: ff22b8d2335b56b4a83163ea7d6c112f, type: 3}
+  highlightedSprite: {fileID: 21300000, guid: e301e84e114aeeb4dad42cc57f7fc3b3, type: 3}
   itemName: Mike's Diary
   inventoryDescription: Mike's diary. It's slightly burnt.
   axelThoughts: Let's see what you've been hiding from me, Mike.
   mikeThoughts: I have to hide this from him.
-  axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
+  axelIcon: {fileID: 21300000, guid: 7b6fc7e7357ea1847a3773253ca780e4, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
   hideDuration: 10
@@ -17313,7 +17313,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2, y: 1}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -17370,7 +17370,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 04d688fe9a9126149b4226d61f329500, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ff22b8d2335b56b4a83163ea7d6c112f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -18060,13 +18060,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   prompt: {fileID: 226597479}
   targetRenderer: {fileID: 1089326169}
-  normalSprite: {fileID: 21300000, guid: 04d688fe9a9126149b4226d61f329500, type: 3}
-  highlightedSprite: {fileID: 0}
+  normalSprite: {fileID: 21300000, guid: 768aa47e8d918dd4793fb204f65ec0f8, type: 3}
+  highlightedSprite: {fileID: 21300000, guid: eabe2a375b0bbb04cb4fbcfda20ac5b2, type: 3}
   itemName: Axel's Diary
   inventoryDescription: Axel's diary. It hasn't been used in a while.
   axelThoughts: It still feels embarrassing to read.
   mikeThoughts: What is he hiding from me?
-  axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
+  axelIcon: {fileID: 21300000, guid: ebe8228c83a150c45a4624cfd5faf32a, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
   hideDuration: 10
@@ -18111,7 +18111,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2, y: 1}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -18168,7 +18168,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 04d688fe9a9126149b4226d61f329500, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 768aa47e8d918dd4793fb204f65ec0f8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -28676,7 +28676,7 @@ MonoBehaviour:
   fallbackActionDuration: 0.6
   idleAnimSpeed: 0.3
   walkAnimSpeed: 1
-  actionAnimSpeed: 0.6
+  actionAnimSpeed: 1
 --- !u!114 &1795267284
 MonoBehaviour:
   m_ObjectHideFlags: 0
