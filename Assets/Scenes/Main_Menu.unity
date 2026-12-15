@@ -6247,6 +6247,7 @@ GameObject:
   - component: {fileID: 2047943023}
   - component: {fileID: 2047943022}
   - component: {fileID: 2047943021}
+  - component: {fileID: 2047943024}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -6315,6 +6316,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2047943024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2047943020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d866e7e5f556714abcc0b3ec829aa5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamepadLogitechSupport
+  autoSelectUIButtons: 1
+  stickDeadzone: 0.25
 --- !u!1 &2090643823
 GameObject:
   m_ObjectHideFlags: 0
