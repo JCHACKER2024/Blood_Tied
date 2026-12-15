@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 public enum CharacterType { Axel, Mike }
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : NetworkBehaviour
 {
     public enum Scheme { WASD, Arrows }
 
@@ -56,14 +56,13 @@ public class PlayerController : MonoBehaviour
     private bool facingLeft = false;
     private bool actionPlaying = false;
 
-    // Jogador do outro PC: o movimento deduz-se pela posição que chega pela rede
     private Vector3 lastRemotePos;
     private float remoteMoveTimer;
     private Vector2 remoteDirection = Vector2.right;
 
     public CharacterType Character => character;
 
-    private bool IsNetworked => GameSession.Mode != GameMode.Solo && netObject != null;
+    private bool IsNetworked => GameSession.Mode != GameMode.Solo && netObject != null && netObject.IsSpawned;
     private bool OwnedLocally => !IsNetworked || netObject.IsOwner;
 
     public bool IsControlled => controlled && OwnedLocally && !InventoryUI.IsOpen && !actionPlaying;
@@ -102,18 +101,42 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(PlayActionRoutine(isPhoto, onComplete));
+        if (IsNetworked && OwnedLocally)
+        {
+            NotifyActionRpc(isPhoto, facingLeft);
+        }
+
+        StartCoroutine(PlayActionRoutine(isPhoto, facingLeft, onComplete));
     }
 
-    private IEnumerator PlayActionRoutine(bool isPhoto, Action onComplete)
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void NotifyActionRpc(bool isPhoto, bool dirFacingLeft, RpcParams rpcParams = default)
+    {
+        NotifyActionClientsRpc(isPhoto, dirFacingLeft, rpcParams.Receive.SenderClientId);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void NotifyActionClientsRpc(bool isPhoto, bool dirFacingLeft, ulong senderClientId)
+    {
+        if (NetworkManager != null && senderClientId == NetworkManager.LocalClientId)
+            return;
+
+        if (actionPlaying) return;
+
+        StartCoroutine(PlayActionRoutine(isPhoto, dirFacingLeft, null));
+    }
+
+    private IEnumerator PlayActionRoutine(bool isPhoto, bool dirFacingLeft, Action onComplete)
     {
         actionPlaying = true;
+        facingLeft = dirFacingLeft;
         moveInput = Vector2.zero;
         if (rb != null) rb.linearVelocity = Vector2.zero;
+        UpdateFacingDirection();
 
         string desiredState = isPhoto
-            ? (facingLeft ? photoLeftStateName : photoRightStateName)
-            : (facingLeft ? pickupLeftStateName : pickupRightStateName);
+            ? (dirFacingLeft ? photoLeftStateName : photoRightStateName)
+            : (dirFacingLeft ? pickupLeftStateName : pickupRightStateName);
 
         float waitTime = fallbackActionDuration;
 
@@ -127,7 +150,7 @@ public class PlayerController : MonoBehaviour
                 animator.speed = speed;
                 animator.Play(desiredState, 0, 0f);
 
-                yield return null; // deixa o Animator entrar no estado para ler a duração
+                yield return null;
 
                 AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
                 if (info.shortNameHash == stateHash && info.length > 0f)

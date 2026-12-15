@@ -10,8 +10,8 @@ public class InterrogationNetworkSync : NetworkBehaviour
         GameSession.Mode != GameMode.Solo && Instance != null && Instance.IsSpawned;
 
     public bool PartnerFinished { get; private set; }
-    public int PartnerAxelDelta { get; private set; }
-    public int PartnerMikeDelta { get; private set; }
+    public int PartnerAxelScore { get; private set; }
+    public int PartnerMikeScore { get; private set; }
     public bool PartnerGuiltyByStrikes { get; private set; }
 
     public event Action PartnerDone;
@@ -22,8 +22,8 @@ public class InterrogationNetworkSync : NetworkBehaviour
         base.OnNetworkSpawn();
         Instance = this;
         PartnerFinished = false;
-        PartnerAxelDelta = 0;
-        PartnerMikeDelta = 0;
+        PartnerAxelScore = 0;
+        PartnerMikeScore = 0;
         PartnerGuiltyByStrikes = false;
 
         if (NetworkManager.Singleton != null)
@@ -39,25 +39,25 @@ public class InterrogationNetworkSync : NetworkBehaviour
         base.OnNetworkDespawn();
     }
 
-    public static void NotifyFinished(int axelDelta, int mikeDelta, bool guiltyByStrikes)
+    public static void NotifyFinished(int axelScore, int mikeScore, bool guiltyByStrikes)
     {
         if (!IsOnline) return;
-        Instance.FinishedServerRpc(axelDelta, mikeDelta, guiltyByStrikes);
+        Instance.FinishedRpc(axelScore, mikeScore, guiltyByStrikes);
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void FinishedServerRpc(int axelDelta, int mikeDelta, bool guiltyByStrikes, RpcParams rpcParams = default)
+    private void FinishedRpc(int axelScore, int mikeScore, bool guiltyByStrikes, RpcParams rpcParams = default)
     {
-        FinishedClientRpc(axelDelta, mikeDelta, guiltyByStrikes, rpcParams.Receive.SenderClientId);
+        FinishedClientsRpc(axelScore, mikeScore, guiltyByStrikes, rpcParams.Receive.SenderClientId);
     }
 
-    [ClientRpc]
-    private void FinishedClientRpc(int axelDelta, int mikeDelta, bool guiltyByStrikes, ulong senderId)
+    [Rpc(SendTo.ClientsAndHost)]
+    private void FinishedClientsRpc(int axelScore, int mikeScore, bool guiltyByStrikes, ulong senderId)
     {
-        if (senderId == NetworkManager.Singleton.LocalClientId) return;
+        if (NetworkManager.Singleton != null && senderId == NetworkManager.Singleton.LocalClientId) return;
 
-        PartnerAxelDelta = axelDelta;
-        PartnerMikeDelta = mikeDelta;
+        PartnerAxelScore = axelScore;
+        PartnerMikeScore = mikeScore;
         PartnerGuiltyByStrikes = guiltyByStrikes;
         PartnerFinished = true;
 
@@ -72,17 +72,17 @@ public class InterrogationNetworkSync : NetworkBehaviour
     public static void NotifyShowEnding()
     {
         if (!IsOnline) return;
-        Instance.ShowEndingServerRpc();
+        Instance.ShowEndingRpc();
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void ShowEndingServerRpc()
+    private void ShowEndingRpc()
     {
-        ShowEndingClientRpc();
+        ShowEndingClientsRpc();
     }
 
-    [ClientRpc]
-    private void ShowEndingClientRpc()
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ShowEndingClientsRpc()
     {
         InterrogationManager manager = FindAnyObjectByType<InterrogationManager>();
         if (manager != null)

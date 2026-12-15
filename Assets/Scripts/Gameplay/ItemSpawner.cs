@@ -25,12 +25,10 @@ public class ItemSpawner : MonoBehaviour
 
     private void Awake()
     {
-        // Solo: sorteia logo. Online: espera pela semente do host (o GameNetworkSetup chama Spawn).
         if (GameSession.Mode == GameMode.Solo)
             Spawn(UnityEngine.Random.Range(int.MinValue, int.MaxValue));
     }
 
-    // Com a mesma semente, os dois PCs chegam exatamente ao mesmo resultado.
     public void Spawn(int seed)
     {
         if (spawned) return;
@@ -115,7 +113,7 @@ public class ItemSpawner : MonoBehaviour
         if (itemsParent != null)
             found = itemsParent.GetComponentsInChildren<PickupItem>(includeInactive: true);
         else
-            found = FindObjectsOfType<PickupItem>(includeInactive: true);
+            found = FindObjectsByType<PickupItem>(FindObjectsInactive.Include);
 
         HashSet<string> ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (ignoredItemNames != null)
@@ -131,7 +129,7 @@ public class ItemSpawner : MonoBehaviour
         {
             if (item == null) continue;
             string itemName = item.name.Trim();
-            if (ignored.Contains(itemName) || ignored.Contains(item.name.Trim()))
+            if (ignored.Contains(itemName))
                 continue;
 
             result.Add(item);

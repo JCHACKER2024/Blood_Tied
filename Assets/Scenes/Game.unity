@@ -822,7 +822,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 995692269}
   progressSlider: {fileID: 1431468708}
@@ -4307,7 +4307,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1728818871}
   progressSlider: {fileID: 717059419}
@@ -4659,7 +4659,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 8d47594317c0c4647bc6820051324361, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 2075281010}
   progressSlider: {fileID: 557163746}
@@ -5006,7 +5006,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.39215687}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.19607843}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5840,7 +5840,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 46302340}
   progressSlider: {fileID: 1930596722}
@@ -6931,7 +6931,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 53e706e0025a40e44b2da4189e3c2ed9, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1797866028}
   progressSlider: {fileID: 382231306}
@@ -12038,7 +12038,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 613744509}
   progressSlider: {fileID: 2050745558}
@@ -12215,9 +12215,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dadf8d405b42c04428992ab5215022a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  ShowTopMostFoldoutHeaderGroup: 1
   character: 1
   scheme: 0
-  moveSpeed: 4
+  moveSpeed: 3.5
   animator: {fileID: 713449672}
   spriteRenderer: {fileID: 713449667}
   spriteFacesRight: 0
@@ -12632,7 +12633,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 116379527}
   progressSlider: {fileID: 140098336}
@@ -13946,13 +13947,13 @@ Transform:
   m_GameObject: {fileID: 846792869}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -50.25, y: -4.25, z: 0}
+  m_LocalPosition: {x: 20, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 429645471}
   - {fileID: 1045014058}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 888156339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &846792871
 MonoBehaviour:
@@ -13977,7 +13978,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 8a65fed8b8d6a5a478c0ecfe80b81be2, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1045014057}
   progressSlider: {fileID: 1655254022}
@@ -14391,7 +14392,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: c42dbef356bf1074d8553c0b79a2ee05, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 926808817}
   progressSlider: {fileID: 1647840319}
@@ -14896,6 +14897,8 @@ Transform:
   - {fileID: 1889250822}
   - {fileID: 865374766}
   - {fileID: 1260624137}
+  - {fileID: 846792870}
+  - {fileID: 1558773539}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &890160652
@@ -16650,7 +16653,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: bbfeccb99d4bb1d4b9df61d1a5eaeb6b, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1778071443}
   progressSlider: {fileID: 1016947663}
@@ -17271,7 +17274,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 7b6fc7e7357ea1847a3773253ca780e4, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1188694040}
   progressSlider: {fileID: 1199855245}
@@ -18069,7 +18072,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: ebe8228c83a150c45a4624cfd5faf32a, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1606884129}
   progressSlider: {fileID: 2073482998}
@@ -18276,7 +18279,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   ShowTopMostFoldoutHeaderGroup: 1
-  durationSeconds: 300
+  durationSeconds: 180
   timeText: {fileID: 167751074}
   menuSceneName: Interrogation_Room
   leaveNetworkOnFinish: 0
@@ -20884,7 +20887,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 0c470b8b75f0aa941870373871a66fda, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1824433423}
   progressSlider: {fileID: 1130494364}
@@ -22652,7 +22655,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 24e56879840289244af9e1c93e89512b, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1308248242}
   progressSlider: {fileID: 211524215}
@@ -23741,7 +23744,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 888932e5076cdf9458d6c162da9dd31d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 821824526}
   progressSlider: {fileID: 468137844}
@@ -24789,7 +24792,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: bed989600bc3e9f46b00fd09a59dfd42, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 586304029}
   progressSlider: {fileID: 574924625}
@@ -24848,13 +24851,13 @@ Transform:
   m_GameObject: {fileID: 1558773535}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -102.5, y: 10.75, z: 0}
+  m_LocalPosition: {x: 20, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 915577254}
   - {fileID: 586304030}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 888156339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1562258629
 GameObject:
@@ -27898,7 +27901,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 798744ec6fb7af447b8416655aa0688c, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 68946847}
   progressSlider: {fileID: 1016697408}
@@ -28341,7 +28344,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 57c321854c6c7ce49abd3045baa679bb, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 921532859}
   progressSlider: {fileID: 465312558}
@@ -28657,9 +28660,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dadf8d405b42c04428992ab5215022a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  ShowTopMostFoldoutHeaderGroup: 1
   character: 0
   scheme: 0
-  moveSpeed: 4
+  moveSpeed: 3.5
   animator: {fileID: 1795267288}
   spriteRenderer: {fileID: 1795267280}
   spriteFacesRight: 0
@@ -29981,7 +29985,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 444245774}
   progressSlider: {fileID: 1096880900}
@@ -30242,7 +30246,7 @@ MonoBehaviour:
   axelIcon: {fileID: 1494342029931303200, guid: f3a1cc2bd2a627e4e8381a5371641e8d, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 256041684}
   progressSlider: {fileID: 1694801514}
@@ -32073,7 +32077,7 @@ MonoBehaviour:
   axelIcon: {fileID: 21300000, guid: 029c0b331336c5d478bd0ad49a9ca597, type: 3}
   mikeIcon: {fileID: 0}
   examineFrames: []
-  hideDuration: 10
+  hideDuration: 8
   witnessRadius: 9
   progressContainer: {fileID: 1124183597}
   progressSlider: {fileID: 994497621}
@@ -32991,7 +32995,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -1.7741117, y: -0.34408325}
+  m_Offset: {x: -1.7741117, y: -0.3742638}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -33001,7 +33005,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.9377929, y: 0.27638888}
+  m_Size: {x: 0.9377928, y: 0.2160278}
   m_EdgeRadius: 0
 --- !u!1 &2094443541
 GameObject:
@@ -33466,8 +33470,6 @@ SceneRoots:
   - {fileID: 1831130163}
   - {fileID: 987522519}
   - {fileID: 2136755930}
-  - {fileID: 846792870}
-  - {fileID: 1558773539}
   - {fileID: 888156339}
   - {fileID: 1517345963}
   - {fileID: 1089540143}

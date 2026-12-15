@@ -130,11 +130,11 @@ public static class GameSession
 
     public static GameOutcome GetOutcome()
     {
-        int axel = GetScore(CharacterType.Axel);
-        int mike = GetScore(CharacterType.Mike);
+        int axel = Mathf.Max(0, GetScore(CharacterType.Axel));
+        int mike = Mathf.Max(0, GetScore(CharacterType.Mike));
 
-        if (axel > mike && axel > 0) return GameOutcome.AxelWins;
         if (mike > axel && mike > 0) return GameOutcome.MikeWins;
+        if (axel > mike && axel > 0) return GameOutcome.AxelWins;
         return GameOutcome.BothJailed;
     }
 

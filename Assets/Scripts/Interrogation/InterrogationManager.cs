@@ -78,6 +78,7 @@ public class InterrogationManager : MonoBehaviour
     [SerializeField] private Button confirmSelectionButton;
     [Tooltip("Botão para ficar calado / avançar.")]
     [SerializeField] private Button silentButton;
+    [Tooltip("Botão para avançar.")]
     [SerializeField] private Button continueButton;
 
     [Header("Espera Multiplayer")]
@@ -127,7 +128,6 @@ public class InterrogationManager : MonoBehaviour
     private readonly List<Button> spawnedItemButtons = new List<Button>();
     private readonly List<string> selectedItems = new List<string>();
     private readonly HashSet<string> usedOnceItems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-    private readonly List<string> myAwardedItems = new List<string>();
 
     private CharacterType character;
     private int axelScore;
@@ -145,7 +145,6 @@ public class InterrogationManager : MonoBehaviour
     private bool finishedQuestions;
     private bool sentFinishedNotify;
     private bool endingShown;
-    private bool leaving;
 
     private Coroutine questionTypingRoutine;
     private Coroutine replyTypingRoutine;
@@ -237,7 +236,7 @@ public class InterrogationManager : MonoBehaviour
         ClearItemButtons();
 
         string intro = $"Detective - \"Alright {character}, I think we both know why you're here, so, let's skip the small talk.\"";
-        SetQuestionText(intro, type: true);
+        SetQuestionText(intro, type: true, startTimerAfter: false);
         SetReply("", type: false);
 
         if (timerBar != null)
@@ -316,10 +315,11 @@ public class InterrogationManager : MonoBehaviour
     {
         inIntroduction = false;
         answered = false;
+        timerRunning = false;
+        timeLeft = secondsPerQuestion;
         selectedItems.Clear();
         ClearItemButtons();
 
-        SetQuestionText(CurrentQuestionText, type: true);
         SetReply("", type: false);
         BuildPlayerItemChoices();
         RefreshStatsUI();
@@ -336,20 +336,46 @@ public class InterrogationManager : MonoBehaviour
             silentButton.interactable = true;
         }
 
-        timerRunning = secondsPerQuestion > 0f;
-        timeLeft = secondsPerQuestion;
         if (timerBar != null)
         {
-            timerBar.gameObject.SetActive(timerRunning);
+            timerBar.gameObject.SetActive(secondsPerQuestion > 0f);
             timerBar.value = 1f;
         }
 
         SetContinueVisible(false);
+        SetQuestionText(CurrentQuestionText, type: true, startTimerAfter: true);
     }
 
-    private void SetQuestionText(string text, bool type)
+    private void StartQuestionTimer()
     {
-        if (questionText == null) return;
+        if (inIntroduction || answered || waitingForPartner || endingShown) return;
+
+        if (secondsPerQuestion > 0f)
+        {
+            timeLeft = secondsPerQuestion;
+            timerRunning = true;
+            if (timerBar != null)
+            {
+                timerBar.gameObject.SetActive(true);
+                timerBar.value = 1f;
+            }
+        }
+        else
+        {
+            timerRunning = false;
+            if (timerBar != null)
+                timerBar.gameObject.SetActive(false);
+        }
+    }
+
+    private void SetQuestionText(string text, bool type, bool startTimerAfter)
+    {
+        if (questionText == null)
+        {
+            if (startTimerAfter)
+                StartQuestionTimer();
+            return;
+        }
 
         if (questionTypingRoutine != null)
         {
@@ -360,10 +386,52 @@ public class InterrogationManager : MonoBehaviour
         if (!type || typewriterSpeed <= 0f || string.IsNullOrEmpty(text))
         {
             questionText.text = text;
+            if (startTimerAfter)
+                StartQuestionTimer();
             return;
         }
 
-        questionTypingRoutine = StartCoroutine(TypeTextRoutine(questionText, text, isReply: false));
+        questionTypingRoutine = StartCoroutine(TypeTextRoutine(
+            questionText,
+            text,
+            isReply: false,
+            onComplete: startTimerAfter ? StartQuestionTimer : null));
+    }
+
+    private void SetReply(string text, bool type)
+    {
+        if (replyText == null) return;
+
+        if (replyTypingRoutine != null)
+        {
+            StopCoroutine(replyTypingRoutine);
+            replyTypingRoutine = null;
+        }
+
+        if (!type || typewriterSpeed <= 0f || string.IsNullOrEmpty(text))
+        {
+            replyText.text = text;
+            return;
+        }
+
+        replyTypingRoutine = StartCoroutine(TypeTextRoutine(replyText, text, isReply: true, onComplete: null));
+    }
+
+    private IEnumerator TypeTextRoutine(TMP_Text target, string fullText, bool isReply, Action onComplete)
+    {
+        target.text = "";
+        float delay = 1f / Mathf.Max(1f, typewriterSpeed);
+
+        for (int i = 0; i < fullText.Length; i++)
+        {
+            target.text += fullText[i];
+            yield return new WaitForSeconds(delay);
+        }
+
+        if (isReply) replyTypingRoutine = null;
+        else questionTypingRoutine = null;
+
+        onComplete?.Invoke();
     }
 
     private void BuildPlayerItemChoices()
@@ -401,9 +469,7 @@ public class InterrogationManager : MonoBehaviour
         if (!AllowMultipleSelection)
         {
             if (selectedItems.Contains(itemName))
-            {
                 selectedItems.Clear();
-            }
             else
             {
                 selectedItems.Clear();
@@ -550,7 +616,7 @@ public class InterrogationManager : MonoBehaviour
 
         switch (activeQuestion)
         {
-            case 0: // Q1: Family
+            case 0:
                 if (IsSame(itemName, "Family Photo (Mike & Parent/s)") && character == CharacterType.Mike)
                 {
                     AddScore(CharacterType.Mike, 2, itemName);
@@ -578,7 +644,7 @@ public class InterrogationManager : MonoBehaviour
                 }
                 break;
 
-            case 1: // Q2: Incident
+            case 1:
                 if (IsSame(itemName, "Party Invite"))
                 {
                     AddScore(character, 2, itemName);
@@ -591,10 +657,10 @@ public class InterrogationManager : MonoBehaviour
                 }
                 break;
 
-            case 2: // Q3: Fire cause
+            case 2:
                 if (character == CharacterType.Mike)
                 {
-                    if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigar Pack"))
+                    if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigarette Pack"))
                     {
                         AddScore(CharacterType.Axel, -2, itemName);
                         anyCorrect = true;
@@ -613,7 +679,7 @@ public class InterrogationManager : MonoBehaviour
                         anyWrongOrPunishable = true;
                     }
                 }
-                else // Axel
+                else
                 {
                     if (IsSame(itemName, "Gasoline Canister") || IsSame(itemName, "Mike's Lighter"))
                     {
@@ -625,7 +691,7 @@ public class InterrogationManager : MonoBehaviour
                         AddScore(CharacterType.Mike, -1, itemName);
                         anyCorrect = true;
                     }
-                    else if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigar Pack"))
+                    else if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigarette Pack"))
                     {
                         roundStrikes += 1;
                         anyWrongOrPunishable = true;
@@ -638,10 +704,10 @@ public class InterrogationManager : MonoBehaviour
                 }
                 break;
 
-            case 3: // Q4: Medicine
+            case 3:
                 if (IsSame(itemName, "Antidepressants")
                     || IsSame(itemName, "Anti-Depressants")
-                    || IsSame(itemName, "Cigar Pack"))
+                    || IsSame(itemName, "Cigarette Pack"))
                 {
                     AddScore(character, 1, itemName);
                     anyCorrect = true;
@@ -658,7 +724,7 @@ public class InterrogationManager : MonoBehaviour
                 }
                 break;
 
-            default: // Q5 + "And what else?"
+            default:
                 if (character == CharacterType.Mike)
                 {
                     if (IsSame(itemName, "Axel's Laptop")
@@ -675,7 +741,7 @@ public class InterrogationManager : MonoBehaviour
                         anyWrongOrPunishable = true;
                     }
                 }
-                else // Axel
+                else
                 {
                     if (IsSame(itemName, "Torn Photos of Axel") || IsSame(itemName, "Mike's Drawings"))
                     {
@@ -721,19 +787,19 @@ public class InterrogationManager : MonoBehaviour
 
     private void AddScore(CharacterType target, int delta, string itemName)
     {
-        if (target == CharacterType.Axel)
-            axelScore = Mathf.Max(0, axelScore + delta);
-        else
-            mikeScore = Mathf.Max(0, mikeScore + delta);
-
         if (!string.IsNullOrWhiteSpace(itemName))
         {
             int axelDelta = target == CharacterType.Axel ? delta : 0;
             int mikeDelta = target == CharacterType.Mike ? delta : 0;
             GameSession.SetItemPoints(itemName, axelDelta, mikeDelta);
-            if (GameSession.AwardPoints(itemName) && !myAwardedItems.Contains(itemName))
-                myAwardedItems.Add(itemName);
+            if (!GameSession.AwardPoints(itemName))
+                return;
         }
+
+        if (target == CharacterType.Axel)
+            axelScore = Mathf.Max(0, axelScore + delta);
+        else
+            mikeScore = Mathf.Max(0, mikeScore + delta);
     }
 
     private static void RemoveOneItemFromSession(CharacterType owner, string itemName)
@@ -796,8 +862,7 @@ public class InterrogationManager : MonoBehaviour
         if (timerBar != null) timerBar.gameObject.SetActive(false);
         if (confirmSelectionButton != null) confirmSelectionButton.gameObject.SetActive(false);
         if (silentButton != null) silentButton.gameObject.SetActive(false);
-        SetQuestionText(waitingMessage, type: false);
-
+        SetQuestionText(waitingMessage, type: false, startTimerAfter: false);
         SetReply("", type: false);
         SetContinueVisible(false);
 
@@ -840,109 +905,102 @@ public class InterrogationManager : MonoBehaviour
         SetReply("", type: false);
 
         InterrogationNetworkSync sync = InterrogationNetworkSync.Instance;
-        int totalAxel = Mathf.Max(0, axelScore + (sync != null ? sync.PartnerAxelDelta : 0));
-        int totalMike = Mathf.Max(0, mikeScore + (sync != null ? sync.PartnerMikeDelta : 0));
 
-        bool axelGuiltyByStrikes = (character == CharacterType.Axel && (autoGuiltyByStrikes || strikes >= MaxStrikes))
-            || (character == CharacterType.Mike && sync != null && sync.PartnerGuiltyByStrikes);
+        int finalAxel;
+        int finalMike;
 
-        bool mikeGuiltyByStrikes = (character == CharacterType.Mike && (autoGuiltyByStrikes || strikes >= MaxStrikes))
-            || (character == CharacterType.Axel && sync != null && sync.PartnerGuiltyByStrikes);
-
-        GameOutcome outcome;
-        if (axelGuiltyByStrikes && mikeGuiltyByStrikes)
-            outcome = GameOutcome.BothJailed;
-        else if (axelGuiltyByStrikes)
-            outcome = GameOutcome.MikeWins;
-        else if (mikeGuiltyByStrikes)
-            outcome = GameOutcome.AxelWins;
-        else if (totalAxel > totalMike && totalAxel > 0)
-            outcome = GameOutcome.AxelWins;
-        else if (totalMike > totalAxel && totalMike > 0)
-            outcome = GameOutcome.MikeWins;
-        else
-            outcome = GameOutcome.BothJailed;
-
-        InterrogationEnding ending;
-        string defaultTitle;
-
-        switch (outcome)
+        if (sync != null && sync.PartnerFinished)
         {
-            case GameOutcome.AxelWins:
-                ending = axelWinsEnding;
-                defaultTitle = "O Axel vence";
-                break;
-            case GameOutcome.MikeWins:
-                ending = mikeWinsEnding;
-                defaultTitle = "O Mike vence";
-                break;
-            default:
-                ending = bothJailedEnding;
-                defaultTitle = "Os dois são presos";
-                break;
+            finalAxel = Mathf.Max(axelScore, sync.PartnerAxelScore);
+            finalMike = Mathf.Max(mikeScore, sync.PartnerMikeScore);
+        }
+        else
+        {
+            finalAxel = Mathf.Max(0, axelScore);
+            finalMike = Mathf.Max(0, mikeScore);
         }
 
-        string title = (ending != null && !string.IsNullOrEmpty(ending.title)) ? ending.title : defaultTitle;
-        string body = ending != null ? ending.text : "";
+        bool axelGuiltyByStrikes =
+            (character == CharacterType.Axel && (autoGuiltyByStrikes || strikes >= MaxStrikes)) ||
+            (character == CharacterType.Mike && sync != null && sync.PartnerGuiltyByStrikes);
 
-        if (endingPanel != null) endingPanel.SetActive(true);
-        if (endingTitleText != null) endingTitleText.text = title;
+        bool mikeGuiltyByStrikes =
+            (character == CharacterType.Mike && (autoGuiltyByStrikes || strikes >= MaxStrikes)) ||
+            (character == CharacterType.Axel && sync != null && sync.PartnerGuiltyByStrikes);
+
+        GameOutcome outcome;
+
+        if (axelGuiltyByStrikes && mikeGuiltyByStrikes)
+        {
+            outcome = GameOutcome.BothJailed;
+        }
+        else if (axelGuiltyByStrikes)
+        {
+            outcome = GameOutcome.MikeWins;
+        }
+        else if (mikeGuiltyByStrikes)
+        {
+            outcome = GameOutcome.AxelWins;
+        }
+        else if (finalMike == finalAxel || (finalMike == 0 && finalAxel == 0))
+        {
+            outcome = GameOutcome.BothJailed;
+        }
+        else if (finalMike > finalAxel)
+        {
+            outcome = GameOutcome.MikeWins;
+        }
+        else
+        {
+            outcome = GameOutcome.AxelWins;
+        }
+
+        InterrogationEnding chosenEnding = outcome switch
+        {
+            GameOutcome.MikeWins => mikeWinsEnding,
+            GameOutcome.AxelWins => axelWinsEnding,
+            _ => bothJailedEnding
+        };
+
+        if (endingPanel != null)
+            endingPanel.SetActive(true);
+
+        if (endingTitleText != null)
+            endingTitleText.text = chosenEnding != null ? chosenEnding.title : outcome.ToString();
+
         if (endingBodyText != null)
-            endingBodyText.text = body + $"\n\nPontos - Axel: {totalAxel} | Mike: {totalMike} | Teus Strikes: {strikes}/{MaxStrikes}";
+            endingBodyText.text = chosenEnding != null ? chosenEnding.text : "";
     }
 
     private void RefreshStatsUI()
     {
+        int myScore = character == CharacterType.Mike ? mikeScore : axelScore;
         if (progressText != null)
-        {
-            int current = character == CharacterType.Axel ? axelScore : mikeScore;
-            progressText.text = string.Format(pointsFormat, current);
-        }
+            progressText.text = string.Format(pointsFormat, myScore);
 
         if (strikesText != null)
-            strikesText.text = string.Format(strikesFormat, strikes, MaxStrikes);
+            strikesText.text = string.Format(strikesFormat, strikes);
     }
 
-    private void SetReply(string text, bool type = false)
+    private void DisableQuestionControls()
     {
-        if (replyText == null) return;
-
-        if (replyTypingRoutine != null)
+        if (confirmSelectionButton != null)
         {
-            StopCoroutine(replyTypingRoutine);
-            replyTypingRoutine = null;
+            confirmSelectionButton.interactable = false;
+            confirmSelectionButton.gameObject.SetActive(false);
         }
 
-        bool hasText = !string.IsNullOrEmpty(text);
-        replyText.gameObject.SetActive(hasText);
-        if (!hasText)
+        if (silentButton != null)
         {
-            replyText.text = "";
-            return;
+            silentButton.interactable = false;
+            silentButton.gameObject.SetActive(false);
         }
 
-        if (!type || typewriterSpeed <= 0f)
+        foreach (Button btn in spawnedItemButtons)
         {
-            replyText.text = text;
-            return;
+            if (btn != null)
+                btn.interactable = false;
         }
-
-        replyTypingRoutine = StartCoroutine(TypeTextRoutine(replyText, text, isReply: true));
-    }
-
-    private IEnumerator TypeTextRoutine(TMP_Text target, string fullText, bool isReply)
-    {
-        target.text = "";
-        float delay = 1f / Mathf.Max(1f, typewriterSpeed);
-
-        for (int i = 0; i < fullText.Length; i++)
-        {
-            target.text += fullText[i];
-            yield return new WaitForSeconds(delay);
-        }
-
-        if (isReply) replyTypingRoutine = null;
-        else questionTypingRoutine = null;
     }
 
     private void SetContinueVisible(bool visible)
@@ -952,35 +1010,14 @@ public class InterrogationManager : MonoBehaviour
         continueButton.interactable = visible;
     }
 
-    private void DisableQuestionControls()
-    {
-        foreach (Button btn in spawnedItemButtons)
-        {
-            if (btn != null) btn.interactable = false;
-        }
-
-        if (confirmSelectionButton != null)
-        {
-            confirmSelectionButton.interactable = false;
-            confirmSelectionButton.gameObject.SetActive(false);
-        }
-
-        if (silentButton != null) silentButton.interactable = false;
-    }
-
     private void ClearItemButtons()
     {
         foreach (Button btn in spawnedItemButtons)
         {
-            if (btn != null) Destroy(btn.gameObject);
+            if (btn != null)
+                Destroy(btn.gameObject);
         }
         spawnedItemButtons.Clear();
-    }
-
-    private static string PickRandom(string[] pool)
-    {
-        if (pool == null || pool.Length == 0) return "";
-        return pool[UnityEngine.Random.Range(0, pool.Length)];
     }
 
     private static bool IsSame(string a, string b)
@@ -988,31 +1025,24 @@ public class InterrogationManager : MonoBehaviour
         return string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    private void BackToMenu()
+    private static string PickRandom(string[] options)
     {
-        if (leaving) return;
-        if (!Application.CanStreamedLevelBeLoaded(menuSceneName)) return;
-
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-        {
-            StartCoroutine(LeaveNetworkAndLoad());
-            return;
-        }
-
-        SceneManager.LoadScene(menuSceneName);
+        if (options == null || options.Length == 0) return "";
+        return options[UnityEngine.Random.Range(0, options.Length)];
     }
 
-    private IEnumerator LeaveNetworkAndLoad()
+    public void BackToMenu()
     {
-        leaving = true;
-        NetworkManager nm = NetworkManager.Singleton;
-        if (nm != null && nm.IsListening)
-        {
-            nm.Shutdown();
-            yield return new WaitUntil(() => nm == null || !nm.ShutdownInProgress);
-        }
+        Time.timeScale = 1f;
 
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            NetworkManager.Singleton.Shutdown();
+
+        GameSession.Clear();
+        GameSession.ResetItems();
         GameSession.SetMode(GameMode.Solo);
-        SceneManager.LoadScene(menuSceneName);
+
+        if (!string.IsNullOrWhiteSpace(menuSceneName))
+            SceneManager.LoadScene(menuSceneName);
     }
 }
