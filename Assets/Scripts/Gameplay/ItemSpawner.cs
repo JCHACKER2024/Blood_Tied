@@ -1,27 +1,33 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class ItemSpawner : MonoBehaviour
 {
-    [System.Serializable]
-    public class SpawnEntry
-    {
-        public PickupItem item;
-        public Transform[] spawnPoints;
-    }
+    [Header("Origem dos Itens e Pontos")]
+    [Tooltip("Objeto vazio (Empty) que contém os PickupItem como filhos. Se vazio, usa os PickupItem da cena.")]
+    [SerializeField] private Transform itemsParent;
 
-    [SerializeField] private SpawnEntry[] entries;
+    [Tooltip("Lista de pontos no mapa. Podes pôr aqui todos os pontos das salas.")]
+    [SerializeField] private Transform[] globalSpawnPoints;
+
+    [Tooltip("Opcional: objeto vazio cujos filhos são pontos de spawn (soma-se à lista acima).")]
+    [SerializeField] private Transform spawnPointsParent;
+
+    [Header("Regras")]
     [Tooltip("Se ligado, dois itens nunca ficam no mesmo ponto.")]
     [SerializeField] private bool uniquePoints = true;
 
-    private const int MaxAttempts = 50;
+    [Tooltip("Nomes de itens que NÃO devem ser movidos pelo spawner (ex.: Burnt Flowers).")]
+    [SerializeField] private string[] ignoredItemNames = { "Burnt Flowers" };
+
     private bool spawned;
 
     private void Awake()
     {
         // Solo: sorteia logo. Online: espera pela semente do host (o GameNetworkSetup chama Spawn).
         if (GameSession.Mode == GameMode.Solo)
-            Spawn(Random.Range(int.MinValue, int.MaxValue));
+            Spawn(UnityEngine.Random.Range(int.MinValue, int.MaxValue));
     }
 
     // Com a mesma semente, os dois PCs chegam exatamente ao mesmo resultado.
@@ -30,58 +36,142 @@ public class ItemSpawner : MonoBehaviour
         if (spawned) return;
         spawned = true;
 
+        List<PickupItem> items = CollectItems();
+        List<Transform> points = CollectSpawnPoints();
+
+        if (items.Count == 0)
+        {
+            Debug.LogWarning("ItemSpawner: nenhum PickupItem encontrado para spawnar.", this);
+            return;
+        }
+
+        if (points.Count == 0)
+        {
+            Debug.LogWarning("ItemSpawner: nenhum ponto de spawn válido configurado.", this);
+            return;
+        }
+
         System.Random rng = new System.Random(seed);
 
-        for (int attempt = 0; attempt < MaxAttempts; attempt++)
+        // Baralha os itens e os pontos
+        Shuffle(items, rng);
+        Shuffle(points, rng);
+
+        HashSet<Transform> usedPoints = new HashSet<Transform>();
+        int unassignedCount = 0;
+        List<string> missingNames = new List<string>();
+
+        foreach (PickupItem item in items)
         {
-            if (TryAssign(rng, out List<(PickupItem item, Transform point)> result))
+            if (item == null) continue;
+
+            Transform chosen = null;
+
+            if (!uniquePoints)
             {
-                foreach (var (item, point) in result)
-                {
-                    Vector3 pos = point.position;
-                    pos.z = item.transform.position.z;
-                    item.transform.position = pos;
-                    Debug.Log($"ItemSpawner: {item.name} -> {point.name} ({point.position.x:0.0}, {point.position.y:0.0})");
-                }
-                return;
+                chosen = points[rng.Next(0, points.Count)];
             }
+            else
+            {
+                foreach (Transform p in points)
+                {
+                    if (p != null && !usedPoints.Contains(p))
+                    {
+                        chosen = p;
+                        usedPoints.Add(p);
+                        break;
+                    }
+                }
+            }
+
+            if (chosen == null)
+            {
+                unassignedCount++;
+                missingNames.Add(item.name);
+                continue;
+            }
+
+            Vector3 pos = chosen.position;
+            pos.z = item.transform.position.z;
+            item.transform.position = pos;
+
+            Debug.Log($"ItemSpawner: {item.name} -> {chosen.name} ({chosen.position.x:0.0}, {chosen.position.y:0.0})");
         }
 
-        Debug.LogWarning("ItemSpawner: não foi possível atribuir pontos a todos os itens. Põe mais pontos de spawn.", this);
+        if (unassignedCount > 0)
+        {
+            Debug.LogWarning(
+                $"ItemSpawner: faltaram {unassignedCount} ponto(s) para [{string.Join(", ", missingNames)}]. " +
+                $"Itens: {items.Count} | Pontos únicos: {points.Count}.",
+                this);
+        }
     }
 
-    private bool TryAssign(System.Random rng, out List<(PickupItem, Transform)> result)
+    private List<PickupItem> CollectItems()
     {
-        result = new List<(PickupItem, Transform)>();
-        HashSet<Transform> used = new HashSet<Transform>();
+        List<PickupItem> result = new List<PickupItem>();
+        PickupItem[] found;
 
-        // Ordem aleatória dos itens, para nenhum ter prioridade fixa
-        List<SpawnEntry> order = new List<SpawnEntry>(entries);
-        for (int i = order.Count - 1; i > 0; i--)
+        if (itemsParent != null)
+            found = itemsParent.GetComponentsInChildren<PickupItem>(includeInactive: true);
+        else
+            found = FindObjectsOfType<PickupItem>(includeInactive: true);
+
+        HashSet<string> ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (ignoredItemNames != null)
         {
-            int j = rng.Next(0, i + 1);
-            (order[i], order[j]) = (order[j], order[i]);
+            foreach (string n in ignoredItemNames)
+            {
+                if (!string.IsNullOrWhiteSpace(n))
+                    ignored.Add(n.Trim());
+            }
         }
 
-        foreach (SpawnEntry entry in order)
+        foreach (PickupItem item in found)
         {
-            if (entry.item == null || entry.spawnPoints == null || entry.spawnPoints.Length == 0)
+            if (item == null) continue;
+            string itemName = item.name.Trim();
+            if (ignored.Contains(itemName) || ignored.Contains(item.name.Trim()))
                 continue;
 
-            List<Transform> options = new List<Transform>();
-            foreach (Transform p in entry.spawnPoints)
-            {
-                if (p != null && (!uniquePoints || !used.Contains(p)))
-                    options.Add(p);
-            }
-
-            if (options.Count == 0) return false;
-
-            Transform chosen = options[rng.Next(0, options.Count)];
-            used.Add(chosen);
-            result.Add((entry.item, chosen));
+            result.Add(item);
         }
 
-        return true;
+        return result;
+    }
+
+    private List<Transform> CollectSpawnPoints()
+    {
+        List<Transform> result = new List<Transform>();
+        HashSet<Transform> seen = new HashSet<Transform>();
+
+        if (globalSpawnPoints != null)
+        {
+            foreach (Transform p in globalSpawnPoints)
+            {
+                if (p != null && seen.Add(p))
+                    result.Add(p);
+            }
+        }
+
+        if (spawnPointsParent != null)
+        {
+            foreach (Transform child in spawnPointsParent)
+            {
+                if (child != null && seen.Add(child))
+                    result.Add(child);
+            }
+        }
+
+        return result;
+    }
+
+    private static void Shuffle<T>(List<T> list, System.Random rng)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = rng.Next(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
     }
 }
