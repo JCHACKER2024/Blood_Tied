@@ -31,6 +31,14 @@ public class ButtonSound : MonoBehaviour, IPointerEnterHandler, IPointerClickHan
         if (clip == null) return;
         if (button != null && !button.interactable) return;
 
+        // Toca numa fonte própria do AudioSettingsManager: continua a tocar mesmo que o painel deste botão seja desligado
+        if (AudioSettingsManager.Instance != null)
+        {
+            AudioSettingsManager.Instance.PlayUiClip(clip, volume);
+            return;
+        }
+
+        // Cena aberta diretamente, sem AudioSettingsManager
         Vector3 pos = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         AudioSource.PlayClipAtPoint(clip, pos, volume);
     }

@@ -174,6 +174,14 @@ public class ItemViewer : MonoBehaviour
 
         Close();
 
+        if (GameAudioManager.Instance != null)
+        {
+            if (isPhotoAction)
+                GameAudioManager.Instance.PlayTakePhoto();
+            else
+                GameAudioManager.Instance.PlayPickupItem();
+        }
+
         if (playerToAnimate != null)
             playerToAnimate.PlayActionAnimation(isPhotoAction, actionToRun);
         else

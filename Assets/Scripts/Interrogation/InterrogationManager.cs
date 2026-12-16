@@ -31,10 +31,12 @@ public class InterrogationManager : MonoBehaviour
     {
         "Family Photo (Axel & Parent/s)",
         "Family Photo (Mike & Parent/s)",
+        "Dad's Rope",
         "Party Invite",
         "Gasoline Canister",
         "Hand Sanitizer",
         "Antidepressants",
+        "Cigar Pack",
         "Axel's Laptop",
         "Torn Photos of Axel",
         BurntFlowersName
@@ -566,7 +568,7 @@ public class InterrogationManager : MonoBehaviour
 
                 if (burntFlowerUses >= 2)
                 {
-                    roundStrikes += 1;
+                    roundStrikes = 1;
                     anyWrongOrPunishable = true;
                 }
                 continue;
@@ -577,7 +579,7 @@ public class InterrogationManager : MonoBehaviour
         }
 
         if (roundStrikes > 0)
-            strikes = Mathf.Min(MaxStrikes, strikes + roundStrikes);
+            strikes = Mathf.Min(MaxStrikes, strikes + Mathf.Min(1, roundStrikes));
 
         string chosenReply;
         if (roundStrikes > 0 || (!anyCorrect && anyWrongOrPunishable))
@@ -613,33 +615,35 @@ public class InterrogationManager : MonoBehaviour
         ref bool anyWrongOrPunishable)
     {
         int activeQuestion = inAndWhatElseLoop ? 4 : questionIndex;
+        CharacterType other = character == CharacterType.Mike ? CharacterType.Axel : CharacterType.Mike;
 
         switch (activeQuestion)
         {
             case 0:
                 if (IsSame(itemName, "Family Photo (Mike & Parent/s)") && character == CharacterType.Mike)
                 {
-                    AddScore(CharacterType.Mike, 2, itemName);
+                    AddScore(CharacterType.Mike, 5, itemName);
                     anyCorrect = true;
                 }
                 else if (IsSame(itemName, "Family Photo (Axel & Parent/s)") && character == CharacterType.Axel)
                 {
-                    AddScore(CharacterType.Axel, 2, itemName);
+                    AddScore(CharacterType.Axel, 5, itemName);
                     anyCorrect = true;
                 }
                 else if (IsSame(itemName, "Dad's Rope"))
                 {
-                    AddScore(character, 1, itemName);
+                    AddScore(character, 2, itemName);
                     anyCorrect = true;
                 }
-                else if (IsSame(itemName, "Familiar Photo (Mike & Knox)"))
+                else if (IsSame(itemName, "Familiar Photo (Mike & Knox)") || IsSame(itemName, "Family Photo (Mike & Knox)"))
                 {
-                    AddScore(character, -1, itemName);
+                    AddScore(character, -2, itemName);
                     anyWrongOrPunishable = true;
                 }
                 else
                 {
-                    roundStrikes += 1;
+                    AddScore(character, -1, itemName);
+                    roundStrikes = 1;
                     anyWrongOrPunishable = true;
                 }
                 break;
@@ -647,7 +651,7 @@ public class InterrogationManager : MonoBehaviour
             case 1:
                 if (IsSame(itemName, "Party Invite"))
                 {
-                    AddScore(character, 2, itemName);
+                    AddScore(character, 5, itemName);
                     anyCorrect = true;
                 }
                 else
@@ -660,8 +664,9 @@ public class InterrogationManager : MonoBehaviour
             case 2:
                 if (character == CharacterType.Mike)
                 {
-                    if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigarette Pack"))
+                    if (IsSame(itemName, "Hand Sanitizer") || IsCigarPack(itemName))
                     {
+                        AddScore(CharacterType.Mike, 2, itemName);
                         AddScore(CharacterType.Axel, -2, itemName);
                         anyCorrect = true;
                     }
@@ -670,7 +675,8 @@ public class InterrogationManager : MonoBehaviour
                         || IsSame(itemName, "Mike's Diary")
                         || IsSame(itemName, "Mike's Laptop"))
                     {
-                        roundStrikes += 1;
+                        AddScore(CharacterType.Mike, -2, itemName);
+                        roundStrikes = 1;
                         anyWrongOrPunishable = true;
                     }
                     else
@@ -683,17 +689,20 @@ public class InterrogationManager : MonoBehaviour
                 {
                     if (IsSame(itemName, "Gasoline Canister") || IsSame(itemName, "Mike's Lighter"))
                     {
+                        AddScore(CharacterType.Axel, 2, itemName);
                         AddScore(CharacterType.Mike, -2, itemName);
                         anyCorrect = true;
                     }
                     else if (IsSame(itemName, "Mike's Diary") || IsSame(itemName, "Mike's Laptop"))
                     {
-                        AddScore(CharacterType.Mike, -1, itemName);
+                        AddScore(CharacterType.Axel, 2, itemName);
+                        AddScore(CharacterType.Mike, -2, itemName);
                         anyCorrect = true;
                     }
-                    else if (IsSame(itemName, "Hand Sanitizer") || IsSame(itemName, "Cigarette Pack"))
+                    else if (IsSame(itemName, "Hand Sanitizer") || IsCigarPack(itemName))
                     {
-                        roundStrikes += 1;
+                        AddScore(CharacterType.Axel, -2, itemName);
+                        roundStrikes = 1;
                         anyWrongOrPunishable = true;
                     }
                     else
@@ -705,16 +714,14 @@ public class InterrogationManager : MonoBehaviour
                 break;
 
             case 3:
-                if (IsSame(itemName, "Antidepressants")
-                    || IsSame(itemName, "Anti-Depressants")
-                    || IsSame(itemName, "Cigarette Pack"))
+                if (IsAntidepressants(itemName) || IsCigarPack(itemName))
                 {
-                    AddScore(character, 1, itemName);
+                    AddScore(character, 2, itemName);
                     anyCorrect = true;
                 }
                 else if (IsSame(itemName, "Mike's Medical Document (Copy)") && character == CharacterType.Mike)
                 {
-                    AddScore(CharacterType.Mike, 1, itemName);
+                    AddScore(CharacterType.Mike, 2, itemName);
                     anyCorrect = true;
                 }
                 else
@@ -732,7 +739,8 @@ public class InterrogationManager : MonoBehaviour
                         || IsSame(itemName, "Dirty Shovel")
                         || IsSame(itemName, "Knox's Obituary"))
                     {
-                        AddScore(CharacterType.Axel, -1, itemName);
+                        AddScore(CharacterType.Mike, 2, itemName);
+                        AddScore(other, -1, itemName);
                         anyCorrect = true;
                     }
                     else
@@ -745,7 +753,8 @@ public class InterrogationManager : MonoBehaviour
                 {
                     if (IsSame(itemName, "Torn Photos of Axel") || IsSame(itemName, "Mike's Drawings"))
                     {
-                        AddScore(CharacterType.Mike, -1, itemName);
+                        AddScore(CharacterType.Axel, 2, itemName);
+                        AddScore(other, -1, itemName);
                         anyCorrect = true;
                     }
                     else
@@ -772,7 +781,6 @@ public class InterrogationManager : MonoBehaviour
             if (questionText != null) questionText.text = CurrentQuestionText;
         }
 
-        AddScore(character, -1, null);
         SetReply($"Detective: {PickRandom(IncorrectReplies)}", type: true);
         RefreshStatsUI();
         DisableQuestionControls();
@@ -792,8 +800,7 @@ public class InterrogationManager : MonoBehaviour
             int axelDelta = target == CharacterType.Axel ? delta : 0;
             int mikeDelta = target == CharacterType.Mike ? delta : 0;
             GameSession.SetItemPoints(itemName, axelDelta, mikeDelta);
-            if (!GameSession.AwardPoints(itemName))
-                return;
+            GameSession.AwardPoints(itemName);
         }
 
         if (target == CharacterType.Axel)
@@ -942,7 +949,7 @@ public class InterrogationManager : MonoBehaviour
         {
             outcome = GameOutcome.AxelWins;
         }
-        else if (finalMike == finalAxel || (finalMike == 0 && finalAxel == 0))
+        else if (finalMike == finalAxel)
         {
             outcome = GameOutcome.BothJailed;
         }
@@ -966,41 +973,34 @@ public class InterrogationManager : MonoBehaviour
             endingPanel.SetActive(true);
 
         if (endingTitleText != null)
-            endingTitleText.text = chosenEnding != null ? chosenEnding.title : outcome.ToString();
+            endingTitleText.text = chosenEnding != null && !string.IsNullOrWhiteSpace(chosenEnding.title)
+                ? chosenEnding.title
+                : outcome.ToString();
 
         if (endingBodyText != null)
-            endingBodyText.text = chosenEnding != null ? chosenEnding.text : "";
-    }
-
-    private void RefreshStatsUI()
-    {
-        int myScore = character == CharacterType.Mike ? mikeScore : axelScore;
-        if (progressText != null)
-            progressText.text = string.Format(pointsFormat, myScore);
-
-        if (strikesText != null)
-            strikesText.text = string.Format(strikesFormat, strikes);
+            endingBodyText.text = chosenEnding != null
+                ? chosenEnding.text
+                : $"Axel: {finalAxel} | Mike: {finalMike}";
     }
 
     private void DisableQuestionControls()
     {
+        ClearItemButtons();
+
         if (confirmSelectionButton != null)
         {
-            confirmSelectionButton.interactable = false;
             confirmSelectionButton.gameObject.SetActive(false);
+            confirmSelectionButton.interactable = false;
         }
 
         if (silentButton != null)
         {
-            silentButton.interactable = false;
             silentButton.gameObject.SetActive(false);
+            silentButton.interactable = false;
         }
 
-        foreach (Button btn in spawnedItemButtons)
-        {
-            if (btn != null)
-                btn.interactable = false;
-        }
+        if (timerBar != null)
+            timerBar.gameObject.SetActive(false);
     }
 
     private void SetContinueVisible(bool visible)
@@ -1020,29 +1020,41 @@ public class InterrogationManager : MonoBehaviour
         spawnedItemButtons.Clear();
     }
 
+    private void RefreshStatsUI()
+    {
+        int myScore = character == CharacterType.Mike ? mikeScore : axelScore;
+        if (progressText != null)
+            progressText.text = string.Format(pointsFormat, myScore);
+
+        if (strikesText != null)
+            strikesText.text = string.Format(strikesFormat, strikes);
+    }
+
+    private void BackToMenu()
+    {
+        Time.timeScale = 1f;
+        if (!string.IsNullOrWhiteSpace(menuSceneName))
+            SceneManager.LoadScene(menuSceneName);
+    }
+
     private static bool IsSame(string a, string b)
     {
         return string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsAntidepressants(string name)
+    {
+        return IsSame(name, "Antidepressants") || IsSame(name, "Anti-Depressants");
+    }
+
+    private static bool IsCigarPack(string name)
+    {
+        return IsSame(name, "Cigar Pack") || IsSame(name, "Cigarette Pack");
     }
 
     private static string PickRandom(string[] options)
     {
         if (options == null || options.Length == 0) return "";
         return options[UnityEngine.Random.Range(0, options.Length)];
-    }
-
-    public void BackToMenu()
-    {
-        Time.timeScale = 1f;
-
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-            NetworkManager.Singleton.Shutdown();
-
-        GameSession.Clear();
-        GameSession.ResetItems();
-        GameSession.SetMode(GameMode.Solo);
-
-        if (!string.IsNullOrWhiteSpace(menuSceneName))
-            SceneManager.LoadScene(menuSceneName);
     }
 }
