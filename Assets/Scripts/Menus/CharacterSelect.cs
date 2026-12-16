@@ -12,6 +12,10 @@ public class CharacterSelect : NetworkBehaviour
     [SerializeField] private string menuSceneName = "MainMenu";
     [SerializeField] private float exitDelay = 0.25f;
 
+    [Header("Vídeos de introdução (opcional)")]
+    [Tooltip("Se estiver preenchido, o Pronto mostra os vídeos e só depois carrega o jogo.")]
+    [SerializeField] private IntroSequence intro;
+
     [Header("Botões de Personagem")]
     [SerializeField] private Button axelButton;
     [SerializeField] private Button mikeButton;
@@ -109,11 +113,29 @@ public class CharacterSelect : NetworkBehaviour
         if (IsSolo)
         {
             if (soloChoice == -1) return;
+
+            // Com vídeos: mostra-os primeiro e o jogo carrega no fim
+            if (intro != null)
+            {
+                leaving = true;
+                intro.BeginLocal(nextSceneName);
+                return;
+            }
+
             StartCoroutine(LoadRoutine(nextSceneName));
             return;
         }
 
         if (!IsServer || hostChoice.Value == -1) return;
+
+        // Com vídeos: arrancam nos dois PCs e o host leva os dois para o jogo no fim
+        if (intro != null)
+        {
+            leaving = true;
+            intro.BeginForAll(nextSceneName);
+            return;
+        }
+
         StartCoroutine(LoadNetworkSceneRoutine(nextSceneName));
     }
 
@@ -133,7 +155,7 @@ public class CharacterSelect : NetworkBehaviour
     {
         if (soloChoice == -1)
         {
-            if (statusText != null) statusText.text = "Choose your charather";
+            if (statusText != null) statusText.text = "Choose your character";
             return;
         }
 
@@ -154,7 +176,7 @@ public class CharacterSelect : NetworkBehaviour
         if (choice == -1)
         {
             if (statusText != null)
-                statusText.text = IsServer ? "Choose your charather" : "Wainting for the host...";
+                statusText.text = IsServer ? "Choose your charather" : "Waiting for the host...";
             return;
         }
 
