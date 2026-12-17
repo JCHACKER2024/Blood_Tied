@@ -135,14 +135,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.254717, g: 0.254717, b: 0.254717, a: 1}
+  m_Color: {r: 0.254717, g: 0.254717, b: 0.254717, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1139037616437356202, guid: 325aea0fc702e414192b0fe876108bca, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -166,5 +166,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   icon: {fileID: 1409306170811364343}
   background: {fileID: 6567113706687326523}
-  normalColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  normalColor: {r: 0.2, g: 0.2, b: 0.2, a: 0}
   selectedColor: {r: 0.45, g: 0.07, b: 0.07, a: 1}
