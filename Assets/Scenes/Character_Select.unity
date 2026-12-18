@@ -537,7 +537,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 0}
+  m_Texture: {fileID: 8400000, guid: 5b2718d03d020df45855eaa62da46155, type: 2}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -811,7 +811,7 @@ VideoPlayer:
   m_TargetMaterialRenderer: {fileID: 0}
   m_TargetMaterialProperty: <noninit>
   m_RenderMode: 2
-  m_AspectRatio: 2
+  m_AspectRatio: 5
   m_DataSource: 0
   m_TimeUpdateMode: 2
   m_PlaybackSpeed: 1
@@ -1328,7 +1328,7 @@ MonoBehaviour:
   m_text: New Text
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9a176c9ce794a7b47b439b9332611c5d, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: -6553218712069312906, guid: 9a176c9ce794a7b47b439b9332611c5d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1352,7 +1352,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 72
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -2480,6 +2480,7 @@ MonoBehaviour:
   newspaperPlayer: {fileID: 1860917327}
   secondPlayer: {fileID: 653477465}
   videoImage: {fileID: 219055883}
+  introRenderTexture: {fileID: 8400000, guid: 5b2718d03d020df45855eaa62da46155, type: 2}
   newspaperClip: {fileID: 32900000, guid: 731e20622ac1e3944a64600103bebfc4, type: 3}
   secondClip: {fileID: 32900000, guid: 55746c2eaad772748965939f7290fbd6, type: 3}
   continueHint: {fileID: 965982576}
@@ -2489,6 +2490,9 @@ MonoBehaviour:
   waitingMessage: Waiting for the other player...
   lostMessage: Connection lost. Press Esc to go back to the menu.
   menuSceneName: Main_Menu
+  showDebugOverlay: 1
+  prepareTimeout: 30
+  failureHoldSeconds: 10
 --- !u!328 &1860917327
 VideoPlayer:
   m_ObjectHideFlags: 0
@@ -2506,7 +2510,7 @@ VideoPlayer:
   m_TargetMaterialRenderer: {fileID: 0}
   m_TargetMaterialProperty: <noninit>
   m_RenderMode: 2
-  m_AspectRatio: 2
+  m_AspectRatio: 5
   m_DataSource: 0
   m_TimeUpdateMode: 2
   m_PlaybackSpeed: 1
@@ -2606,7 +2610,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 100
   m_TargetDisplay: 0
 --- !u!224 &2007882591
 RectTransform:
@@ -2909,8 +2913,8 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1811737335}
-  - {fileID: 1679665467}
   - {fileID: 2007882591}
+  - {fileID: 1679665467}
   - {fileID: 1283587134}
   - {fileID: 1341078778}
   - {fileID: 1860917325}

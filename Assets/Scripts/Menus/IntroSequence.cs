@@ -9,29 +9,21 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-// Vídeo 1 (jornal, em loop) -> tecla para continuar -> vídeo 2 (uma vez) -> jogo.
-// Vive na cena do Character Select. Em co-op, o jogo só começa quando os dois jogadores acabam.
 public class IntroSequence : NetworkBehaviour
 {
     [Header("Ecrã dos vídeos")]
-    [Tooltip("Raiz do ecrã inteiro (o Canvas dos vídeos). Fica desligada até se carregar em Pronto. Este script NÃO pode estar dentro dela.")]
     [SerializeField] private GameObject introRoot;
-    [Tooltip("Video Player do vídeo 1 (o jornal).")]
     [FormerlySerializedAs("videoPlayer")]
     [SerializeField] private VideoPlayer newspaperPlayer;
-    [Tooltip("Segundo Video Player, num objeto à parte (por exemplo filho do Intro). Carrega o vídeo 2 em segundo plano para não haver pausa na troca.")]
     [SerializeField] private VideoPlayer secondPlayer;
-    [Tooltip("RawImage em ecrã inteiro onde o vídeo aparece.")]
     [SerializeField] private RawImage videoImage;
-    [Tooltip("Vídeo 1: o jornal. Fica em loop até o jogador continuar.")]
+    [Tooltip("Opcional. Vazio = usa a textura do próprio Video Player. Se usares: 1920x1080, sem depth, e Aspect Ratio = Stretch nos Video Players.")]
+    [SerializeField] private RenderTexture introRenderTexture;
     [SerializeField] private VideoClip newspaperClip;
-    [Tooltip("Vídeo 2: toca uma vez e depois começa o jogo.")]
     [SerializeField] private VideoClip secondClip;
 
     [Header("Indicação para continuar")]
-    [Tooltip("Objeto com o texto, por exemplo 'Press SPACE to continue'.")]
     [SerializeField] private GameObject continueHint;
-    [Tooltip("Segundos até a indicação aparecer. Antes disso a tecla não faz nada.")]
     [SerializeField] private float hintDelay = 3f;
 
     [Header("Espera pelo outro jogador (co-op)")]
@@ -41,7 +33,11 @@ public class IntroSequence : NetworkBehaviour
     [SerializeField] private string lostMessage = "Connection lost. Press Esc to go back to the menu.";
 
     [Header("Cenas")]
-    [SerializeField] private string menuSceneName = "MainMenu";
+    [SerializeField] private string menuSceneName = "Main_Menu";
+
+    [Header("Vídeos")]
+    [Tooltip("Segundos a esperar que cada vídeo fique pronto (portáteis lentos precisam de mais).")]
+    [SerializeField] private float prepareTimeout = 30f;
 
     private readonly HashSet<ulong> doneClients = new HashSet<ulong>();
     private VideoPlayer activePlayer;
@@ -73,26 +69,38 @@ public class IntroSequence : NetworkBehaviour
         newspaperPlayer.errorReceived += (vp, message) =>
             Debug.LogWarning($"IntroSequence: erro no vídeo 1: {message}", this);
 
-        // Prepara os dois já, enquanto o jogador escolhe a personagem
         if (newspaperClip != null) newspaperPlayer.Prepare();
         if (secondClip != null) secondPlayer.Prepare();
     }
 
-    private static void ConfigurePlayer(VideoPlayer player, VideoClip clip, bool loop)
+    private void ConfigurePlayer(VideoPlayer player, VideoClip clip, bool loop)
     {
         player.playOnAwake = false;
         player.source = VideoSource.VideoClip;
-        player.renderMode = VideoRenderMode.APIOnly;
         player.audioOutputMode = VideoAudioOutputMode.Direct;
         player.isLooping = loop;
         player.clip = clip;
+
+        if (introRenderTexture != null)
+        {
+            player.renderMode = VideoRenderMode.RenderTexture;
+            player.targetTexture = introRenderTexture;
+        }
+        else
+        {
+            player.renderMode = VideoRenderMode.APIOnly;
+        }
     }
 
     private void Update()
     {
-        // O RawImage acompanha a textura do vídeo que está ativo
-        if (videoImage != null && activePlayer != null && activePlayer.texture != null && videoImage.texture != activePlayer.texture)
-            videoImage.texture = activePlayer.texture;
+        if (videoImage != null)
+        {
+            if (introRenderTexture != null && videoImage.texture != introRenderTexture)
+                videoImage.texture = introRenderTexture;
+            else if (introRenderTexture == null && activePlayer != null && activePlayer.texture != null && videoImage.texture != activePlayer.texture)
+                videoImage.texture = activePlayer.texture;
+        }
 
         if (lostConnection)
         {
@@ -103,13 +111,11 @@ public class IntroSequence : NetworkBehaviour
 
     // ---------- Arranque ----------
 
-    // Solo: começa logo neste PC
     public void BeginLocal(string sceneName)
     {
         StartIntro(sceneName);
     }
 
-    // Co-op: só o host chama, e os vídeos arrancam nos dois PCs
     public void BeginForAll(string sceneName)
     {
         if (GameSession.Mode == GameMode.Solo || !IsSpawned)
@@ -138,7 +144,12 @@ public class IntroSequence : NetworkBehaviour
         if (introRoot != null) introRoot.SetActive(true);
         if (continueHint != null) continueHint.SetActive(false);
         if (waitingPanel != null) waitingPanel.SetActive(false);
-        if (videoImage != null) videoImage.enabled = false;
+
+        if (videoImage != null)
+        {
+            if (introRenderTexture != null) videoImage.texture = introRenderTexture;
+            videoImage.enabled = true;
+        }
 
         StartCoroutine(Run());
     }
@@ -147,10 +158,8 @@ public class IntroSequence : NetworkBehaviour
 
     private IEnumerator Run()
     {
-        // Vídeo 1: jornal em loop
         yield return PlayNewspaper();
 
-        // Espera um pouco (para dar tempo de ler) e só depois aceita a tecla
         float t = 0f;
         while (t < hintDelay)
         {
@@ -165,7 +174,6 @@ public class IntroSequence : NetworkBehaviour
 
         if (continueHint != null) continueHint.SetActive(false);
 
-        // Vídeo 2: já está preparado, por isso a troca é instantânea
         yield return PlaySecond();
         while (!clipEnded)
             yield return null;
@@ -217,7 +225,6 @@ public class IntroSequence : NetworkBehaviour
 
         secondPlayer.Play();
 
-        // O jornal só pára quando o vídeo 2 já mostra o primeiro frame (sem ecrã preto)
         float timeout = 3f;
         while ((!secondPlayer.isPlaying || secondPlayer.frame < 1) && timeout > 0f)
         {
@@ -233,7 +240,7 @@ public class IntroSequence : NetworkBehaviour
 
     private IEnumerator WaitPrepared(VideoPlayer player)
     {
-        float timeout = 10f;
+        float timeout = prepareTimeout;
         while (!player.isPrepared && timeout > 0f)
         {
             timeout -= Time.unscaledDeltaTime;
@@ -241,7 +248,7 @@ public class IntroSequence : NetworkBehaviour
         }
 
         if (!player.isPrepared)
-            Debug.LogWarning("IntroSequence: o vídeo não ficou pronto a tempo.", this);
+            Debug.LogWarning($"IntroSequence: o vídeo não ficou pronto em {prepareTimeout:0}s.", this);
     }
 
     // ---------- Fim ----------
@@ -254,7 +261,6 @@ public class IntroSequence : NetworkBehaviour
             yield break;
         }
 
-        // Solo: começa logo
         if (GameSession.Mode == GameMode.Solo)
         {
             SceneManager.LoadScene(gameSceneName);
@@ -268,7 +274,6 @@ public class IntroSequence : NetworkBehaviour
             yield break;
         }
 
-        // Co-op: avisa o host e espera que a cena mude para os dois
         if (waitingPanel != null) waitingPanel.SetActive(true);
         if (waitingText != null) waitingText.text = waitingMessage;
 
@@ -287,7 +292,6 @@ public class IntroSequence : NetworkBehaviour
         }
     }
 
-    // Cada jogador avisa o host quando acabou; quando todos acabaram, o host leva-os para o jogo
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void DoneServerRpc(RpcParams rpcParams = default)
     {
